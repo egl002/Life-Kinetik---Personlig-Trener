@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hjernetrening</title>
+<title>LK Trener</title>
 <meta name="theme-color" content="#0c0c0e">
 <meta name="claude:search" content="Personlig Life Kinetik-trener for egentrening: syklus på 6, 8 eller 12 uker etter trenerpermen, med økter på 10–60 minutter. Hver økt har oppvarming, repetisjon, hovedøvelser fra bevegelsesendring, bevegelsesmønster og bevegelsesflyt, en lek og nedtrapping. Appen er annonsøren: den viser og leser opp farger, tall, retninger, klokketall, spiller toner, lyd i venstre eller høyre øre, metronom og plutselige utfordringer. Lyse flater med kraftig blå topp.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -40,7 +40,9 @@ nav.tabs button[aria-selected=true]{background:linear-gradient(135deg,var(--acc)
 .view{display:none}.view.on{display:block}
 .hero{background:radial-gradient(120% 80% at 85% 0%,rgba(255,90,31,.45),transparent 60%),radial-gradient(80% 60% at 0% 100%,rgba(255,90,31,.12),transparent 70%),#0c0c0e;color:var(--heroInk)}
 .hero h1 em{font-style:normal;color:var(--acc)}
-.hello{font-size:14px;color:var(--mute);margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.brand b{display:block;font:800 20px/1 Archivo,sans-serif}.brand b em{font-style:normal;color:var(--acc)}
+.brand small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:3px}
 .hero .top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:20px}
 .hero p.sub{font-size:17px;color:#d6d6db;margin-top:10px}
 .wk{display:flex;align-items:center;gap:8px}
@@ -178,7 +180,7 @@ body,#pl{padding-bottom:env(safe-area-inset-bottom,0px)}
 <section class="view on" id="v-okt">
  <div class="band hero"><div class="wrap">
   <div class="top">
-   <div><p class="hello" id="hello">Life Kinetik · personlig trener</p><h1 id="htitle">Uke 1</h1><p class="sub" id="sub"></p></div>
+   <div><div class="brand"><svg viewBox="0 0 160 160" width="40" height="40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffa24a"/></linearGradient></defs><path d="M80 80c-17-21-33-32-49-32a32 32 0 0 0 0 64c16 0 32-11 49-32s33-32 49-32a32 32 0 0 1 0 64c-16 0-32-11-49-32z" fill="none" stroke="url(#lg)" stroke-width="16" stroke-linecap="round"/><circle cx="129" cy="48" r="12" fill="#fff"/></svg><div><b>LK <em>Trener</em></b><small>Life Kinetik · personlig</small></div></div><h1 id="htitle">Uke 1</h1><p class="sub" id="sub"></p></div>
    <div class="wk"><button id="wp" aria-label="Forrige uke">‹</button><b id="wn">Uke 1</b><button id="wnx" aria-label="Neste uke">›</button></div>
   </div>
   <div class="grid">

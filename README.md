@@ -1,3 +1,5 @@
+<img src="logo.svg" alt="LK Trener" width="360">
+
 # Life Kinetik – personlig trener
 
 En webapp (PWA) for egentrening i Life Kinetik etter trenerpermen. Appen er treneren og annonsøren: den leder deg gjennom ukens økt, leser opp instruksjonene og gir signalene på skjermen og som lyd.

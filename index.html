@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hjernetrening</title>
+<meta name="theme-color" content="#0c0c0e">
+<meta name="claude:search" content="Personlig Life Kinetik-trener for egentrening: syklus på 6, 8 eller 12 uker etter trenerpermen, med økter på 10–60 minutter. Hver økt har oppvarming, repetisjon, hovedøvelser fra bevegelsesendring, bevegelsesmønster og bevegelsesflyt, en lek og nedtrapping. Appen er annonsøren: den viser og leser opp farger, tall, retninger, klokketall, spiller toner, lyd i venstre eller høyre øre, metronom og plutselige utfordringer. Lyse flater med kraftig blå topp.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#0c0c0e;--ink:#f5f5f6;--mute:#9b9ba5;--line:#2a2a31;--soft:#1b1b20;--card:#17171b;--card2:#202026;
+--acc:#ff5a1f;--acc2:#ff8a3d;--hero:#ff5a1f;--heroInk:#fff;
+--r:#e63946;--b:#2f6bff;--y:#ffc400;--g:#1fa95b;--k:#8a90a0;
+--pS:#1fa95b;--pA:#c98a00;--pV:#2f6bff;--pX:#8a4fd6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,5.4vw,48px);font-weight:800}
+h2{font-size:clamp(22px,3.2vw,30px);font-weight:800;margin-bottom:14px}
+h3{font-size:19px;font-weight:600}
+p{margin:0 0 10px}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card2);padding:8px 18px;font-weight:600;transition:transform .1s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-color:transparent;box-shadow:0 8px 24px -8px rgba(255,90,31,.6)}
+.band{padding-block:clamp(24px,3.6vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;background:rgba(28,28,33,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;display:flex;gap:2px;padding:6px;width:min(520px,calc(100vw - 20px))}
+nav.tabs button{flex:1;background:transparent;border:0;border-radius:20px;color:var(--mute);min-height:52px;padding:4px 6px;display:grid;justify-items:center;gap:1px;font-size:12px;font-weight:600}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-selected=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.view{display:none}.view.on{display:block}
+.hero{background:radial-gradient(120% 80% at 85% 0%,rgba(255,90,31,.45),transparent 60%),radial-gradient(80% 60% at 0% 100%,rgba(255,90,31,.12),transparent 70%),#0c0c0e;color:var(--heroInk)}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hello{font-size:14px;color:var(--mute);margin-bottom:6px}
+.hero .top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.hero p.sub{font-size:17px;color:#d6d6db;margin-top:10px}
+.wk{display:flex;align-items:center;gap:8px}
+.wk button{background:var(--card2);border-color:var(--line);color:#fff;width:44px;padding:0;font-size:20px}
+.wk b{font:800 22px Archivo,sans-serif;min-width:96px;text-align:center}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,2.4vw,24px)}
+.card .head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.done{font-size:14px;font-weight:600;color:var(--g)}
+.steps{display:grid;gap:4px;margin-bottom:16px}
+.st{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px;padding:10px 12px;background:var(--card2);border-radius:14px}
+.st .kd{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.03em}
+.st .nm{font-weight:600}.st .nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.st .m{color:var(--mute);font-size:14px;text-align:end;white-space:nowrap}
+.big{font-size:18px;padding:12px 26px;min-height:52px}
+.lenrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.lenrow button{min-width:64px}
+.lenrow button[aria-pressed=true]{background:rgba(255,90,31,.16);border-color:var(--acc);color:var(--acc2)}
+.focus{display:grid;gap:10px}
+.focus .row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.focus .lbl{font-size:13px;color:var(--mute);width:8.5em;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.focus .val{font-size:18px;font-weight:600}
+.eqlist{font-size:15px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;color:#fff;margin:0 4px 4px 0;background:var(--k)}
+.tag.S{background:var(--pS)}.tag.A{background:var(--pA)}.tag.V{background:var(--pV)}.tag.none{background:var(--card2);color:var(--mute);border:1px solid var(--line)}
+.ptag img{background:#fff;border-radius:6px;padding:2px}
+details.perm{background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
+details.perm summary{cursor:pointer;font-weight:600;min-height:28px}
+details.perm h4{margin:10px 0 4px;font-size:14px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute)}
+details.perm ul{margin:0;padding-inline-start:20px}details.perm li{margin-bottom:4px}
+.ptag{display:inline-flex;align-items:center;margin:0 4px 4px 0}
+.ex .ptag .tag{margin:0}
+.progt{font-size:12px;font-weight:700;color:var(--hero)}
+.annset{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.annset label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--card2);border:1px solid var(--line);margin:0 4px 4px 0}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cal button{min-height:104px;padding:12px;display:grid;gap:2px;align-content:start;justify-items:start;text-align:start;font-size:13px;font-weight:500;border-radius:20px;background:var(--card);border-width:1px;border-top-width:4px;color:var(--mute)}
+.cal button b{color:var(--ink)}
+.cal button b{font:800 20px Archivo,sans-serif}
+.cal .cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,0 10px 30px -12px rgba(255,90,31,.6)}
+.cal .ok{background:color-mix(in srgb,var(--g) 12%,var(--card))}
+.cal .okm{color:var(--g);font-weight:700}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ex{text-align:start;display:grid;gap:6px;padding:16px;border-radius:20px;font-weight:400;align-content:start;background:var(--card)}
+.ex:hover{border-color:var(--acc)}
+.ex b{font-size:16px}.ex .nr{font:800 14px Archivo,sans-serif;color:var(--mute)}
+.ex span{font-size:14px;color:var(--mute)}
+.ex .tag{color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.filters button{min-height:38px;padding:4px 14px;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:24px}
+.cols ul{padding-inline-start:20px;margin:0}.cols li{margin-bottom:8px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.set label{display:grid;gap:6px;font-weight:600;font-size:15px}
+select{min-height:44px;font-size:16px;border-radius:14px;border:1px solid var(--line);background:var(--card2);padding:0 10px}
+.note{font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line)}
+.ring{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.ring svg{width:92px;height:92px;flex:none}
+.ring b{font:800 26px Archivo,sans-serif}
+table.plan{border-collapse:collapse;width:100%;font-size:15px}
+table.plan th,table.plan td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.plan th{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.tw{overflow-x:auto}
+/* player */
+#pl{position:fixed;inset:0;background:var(--bg);display:none;grid-template-rows:auto minmax(0,1fr) auto;z-index:10}
+#pl.on{display:grid}
+.pbar{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+.pbar .t{flex:1;display:grid;text-align:center}
+.pbar .t small{color:var(--acc);font-size:13px;font-weight:600}
+.pbar .t b{font:800 20px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock{font:800 28px Archivo,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.prog{height:4px;background:var(--line)}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.pmain{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);min-height:0}
+@media(max-width:860px){.pmain{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(300px,58vh) auto;overflow:auto}.info{order:2}}
+.info{padding:18px;overflow:auto;border-inline-end:1px solid var(--line)}
+.info .lv{display:flex;gap:8px;align-items:center;margin:10px 0 4px;flex-wrap:wrap}
+.info .lv b{font-size:14px}
+.dots{display:flex;gap:4px}.dots i{width:20px;height:8px;border-radius:4px;background:var(--line)}.dots i.f{background:var(--hero)}
+.info .d{color:var(--mute);font-size:15px}
+.info .txt{font-size:19px;line-height:1.45;margin:6px 0 12px;font-weight:500}
+.rule{font-size:14px;background:rgba(255,90,31,.1);border:1px solid rgba(255,90,31,.3);border-radius:10px;padding:10px 12px;margin-top:12px}
+.leg{display:grid;gap:6px;margin:10px 0}
+.leg div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.leg s{text-decoration:none;min-width:44px;height:32px;padding:0 8px;border-radius:8px;display:grid;place-items:center;font:800 15px Archivo,sans-serif;color:#fff;background:var(--card2);border:1px solid var(--line)}
+.leg button.s{min-height:34px;padding:0 12px;font-size:14px;background:var(--card2);color:var(--acc2);border:1px solid var(--acc)}
+.stage{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(70% 60% at 50% 40%,#1d1d22,#0c0c0e);transition:background .12s;user-select:none}
+.stage .w{font:800 clamp(52px,12vw,150px) Archivo,sans-serif;text-align:center;line-height:1}
+.stage .a{font-size:clamp(18px,2.6vw,28px);font-weight:600;text-align:center;margin-top:14px;padding:0 16px;min-height:1.4em}
+.stage .h{color:var(--mute);font-size:18px;text-align:center;padding:16px;max-width:36em}
+.stage .ic{font-size:clamp(60px,10vw,110px);line-height:1}
+.stage .fix{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:var(--ink)}
+.stage .card2{position:absolute;width:clamp(70px,12vw,130px);height:clamp(70px,12vw,130px);border-radius:14px;display:grid;place-items:center;font:800 clamp(36px,6vw,64px) Archivo,sans-serif;color:#fff;transform:translate(-50%,-50%)}
+.stage .dot{position:absolute;width:clamp(44px,6vw,64px);height:clamp(44px,6vw,64px);border-radius:50%;background:var(--acc);box-shadow:0 0 30px rgba(255,90,31,.7);transform:translate(-50%,-50%);display:grid;place-items:center;color:#fff;font:800 clamp(20px,3vw,30px) Archivo,sans-serif}
+.stage.lit{color:#fff}
+.stage .sub2{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:15px;color:var(--mute)}
+.stage svg.clk{width:min(80%,58vh);height:auto}
+.wu{max-width:40em;padding:20px;text-align:center}
+.wu h3{font-size:clamp(26px,4vw,40px);font-weight:800;margin-bottom:12px}
+.wu p{font-size:clamp(17px,2.2vw,22px)}
+.breath{width:clamp(80px,20vw,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--acc2),var(--acc));opacity:.85;transition:transform 4s ease-in-out;margin:0 auto}
+.rate{display:grid;gap:12px;justify-items:center;padding:20px;text-align:center}
+.cd{font:800 22px Archivo,sans-serif;color:var(--acc)}
+.ctr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 16px max(10px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.ctr{display:grid;grid-template-columns:1fr .8fr 1.6fr 1fr 1.2fr;max-width:760px;margin:0 auto;width:100%}
+.ctr button{padding:8px 6px;min-height:52px}
+#pl .ctr{border-top:0}
+#go{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;box-shadow:0 8px 24px -8px rgba(255,90,31,.6)}
+#go.p{background:var(--card2);border-color:var(--acc);color:var(--acc2);box-shadow:none}
+#pl .pbar button{width:44px;padding:0}
+dialog{border:1px solid var(--line);border-radius:24px;padding:0;max-width:min(680px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .in{padding:22px;max-height:85vh;overflow:auto}
+dialog ol{padding-inline-start:22px}dialog li{margin-bottom:12px}
+.sum{display:grid;gap:8px;margin:16px 0}
+.sum div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+body,#pl{padding-bottom:env(safe-area-inset-bottom,0px)}
+#pl{background:var(--bg)}
+</style>
+</head>
+<body>
+<nav class="tabs" role="tablist">
+ <button role="tab" data-tab="okt" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 5v14l11-7z"/></svg><span>Økt</span></button>
+ <button role="tab" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Plan</span></button>
+ <button role="tab" data-tab="ovl" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg><span>Øvelser</span></button>
+ <button role="tab" data-tab="om" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Mer</span></button>
+</nav>
+
+<main>
+<section class="view on" id="v-okt">
+ <div class="band hero"><div class="wrap">
+  <div class="top">
+   <div><p class="hello" id="hello">Life Kinetik · personlig trener</p><h1 id="htitle">Uke 1</h1><p class="sub" id="sub"></p></div>
+   <div class="wk"><button id="wp" aria-label="Forrige uke">‹</button><b id="wn">Uke 1</b><button id="wnx" aria-label="Neste uke">›</button></div>
+  </div>
+  <div class="grid">
+   <div class="card">
+    <div class="head"><div><h3>Ukens økt</h3><span class="note" id="mlen"></span></div><span class="done" id="mdone"></span></div>
+    <div class="lenrow" id="lenrow" role="group" aria-label="Øktlengde"></div>
+    <div class="steps" id="msteps"></div>
+    <button class="pri big" id="mgo">Start økta</button>
+   </div>
+   <div class="card">
+    <div class="ring" id="ring"></div>
+    <h3 style="margin-bottom:12px">Fokus denne uka</h3>
+    <div class="focus" id="focus"></div>
+    <h3 style="margin:18px 0 6px">Finn fram</h3>
+    <p class="eqlist" id="eq"></p>
+   </div>
+  </div>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <div class="cols">
+   <div><h3>Slik trener du</h3><ul>
+    <li>1–2 økter i uka. Ikke tren samme basiskompleks to økter på rad.</li>
+    <li>Bytt til neste variant så snart du klarer 3–5 av 10 forsøk. Ikke øv til det sitter.</li>
+    <li>Hver hovedøvelse varer høyst 10 minutter og stopper når tiden er ute, ikke når du har nådd et mål.</li>
+    <li>Feil er en del av treningen. Le av bomkastene.</li>
+    <li>Hold pulsen lav (50–70 % av maks). Det er hjernen som skal jobbe.</li>
+   </ul></div>
+   <div><h3>Underveis</h3><ul>
+    <li>Appen leser opp hver del og starter den etter en kort nedtelling.</li>
+    <li>Still skjermen i øyehøyde, 1,5–2 meter unna. Skru opp lyden.</li>
+    <li>I uker med retningshørsel trenger du hodetelefoner.</li>
+    <li>I uker med øyefokusering trenger du øyelapp eller rød-grønne briller.</li>
+    <li>Repetisjonen i starten av økta tar opp igjen siste variant fra forrige gang.</li>
+   </ul></div>
+  </div>
+ </div></div>
+</section>
+
+<section class="view" id="v-plan"><div class="band"><div class="wrap">
+ <h2>Syklusen</h2>
+ <div class="lenrow" id="cycrow" role="group" aria-label="Syklus"></div>
+ <p class="note" id="cycnote"></p>
+ <div class="cal" id="cal"></div>
+ <h2 style="margin-top:32px">Oversikt</h2>
+ <div class="tw"><table class="plan" id="ptab"></table></div>
+</div></div></section>
+
+<section class="view" id="v-ovl"><div class="band"><div class="wrap">
+ <h2>Øvelser</h2>
+ <p class="note">Alle øvelsene fra permen, med nummer, side og symbol. Trykk for å lese oppsett, øvelser, variasjoner og «Å tenke på». Øvelser merket «signalprogram» har ferdige varianter der appen annonserer for deg. Alle øvelser kan kjøres med den frie annonsøren.</p>
+ <p class="note" id="libn"></p>
+ <div class="filters" id="filt"></div>
+ <div class="lib" id="lib"></div>
+</div></div></section>
+
+<section class="view" id="v-om"><div class="band"><div class="wrap">
+ <h2>Om Life Kinetik</h2>
+ <div class="cols">
+  <div><p>Life Kinetik er en treningsmetode utviklet av Horst Lutz. Enkle bevegelser kombineres med oppgaver for sansene og tenkingen, og oppgaven endres hele tiden før den blir automatisk. Poenget er det nye og uvante, ikke å mestre.</p>
+   <p>Hver øvelse kombinerer tre områder: <b>bevegelse</b> (bevegelsesendring, bevegelsesmønster, bevegelsesflyt), <b>oppfatning</b> (visuell, auditiv, somatosensorisk) og <b>tenkning</b> (arbeidsminne, oppmerksomhet, flytende intelligens).</p></div>
+  <div><h3>Nivåene</h3><ul>
+   <li><b>E – bevegelsesendring:</b> én bevegelse om gangen som endres på signal.</li>
+   <li><b>M – bevegelsesmønster (Kombi):</b> to kroppsdeler eller materiale samtidig.</li>
+   <li><b>F – bevegelsesflyt (Forte):</b> en kontinuerlig bevegelse pluss en plutselig utfordring. Den faste bevegelsen endres først etter minst tre signaler.</li>
+  </ul></div>
+  <div><h3>Annonsering</h3><p>Oppgavene annonseres akustisk (lyd og stemme), optisk (vises) eller haptisk. Når du trener alene, er appen annonsøren. Blandet annonsering og prioritetsregler («det du ser, gjelder») er vanlige variasjoner.</p></div>
+ </div>
+ <h2 style="margin-top:32px">Innstillinger</h2>
+ <div class="set">
+  <label>Stemme<select id="s-voice"><option value="auto">Automatisk</option><option value="browser">Nettleserens norske stemme</option><option value="claude">Claude-stemme</option><option value="off">Av</option></select></label>
+  <label>Signaltempo<select id="s-tempo"><option value="0.8">Rolig</option><option value="1">Normal</option><option value="1.25">Raskt</option></select></label>
+  <label>Les opp hver del<select id="s-auto"><option value="1">Ja, og start etter nedtelling</option><option value="2">Ja, men vent på Start</option><option value="0">Nei</option></select></label>
+  <label>Vis hjelpetekst under signalet<select id="s-hint"><option value="1">Ja</option><option value="0">Nei, bare signalet</option></select></label>
+ </div>
+ <p class="note" id="sync" style="margin-top:14px">Fremgangen lagres i denne nettleseren.</p>
+ <button id="reset" style="margin-top:6px">Nullstill fremgang</button>
+</div></div></section>
+</main>
+
+<footer class="band"><div class="wrap"><p class="note">Opplegget følger strukturen i Life Kinetik-trenerpermen (© Life Kinetik / Horst Lutz, Life Kinetik Sverige 2022). Tekstene er forkortet og tilpasset egentrening, til personlig bruk. Stopp hvis noe gjør vondt eller du blir svimmel.</p></div></footer>
+
+<div id="pl" role="dialog" aria-label="Treningsøkt">
+ <div>
+  <div class="pbar">
+   <button id="px" aria-label="Avslutt økt">✕</button>
+   <div class="t"><small id="pstep"></small><b id="pname"></b></div>
+   <span class="clock" id="pclock">0:00</span>
+  </div>
+  <div class="prog"><i id="pprog"></i></div>
+ </div>
+ <div class="pmain">
+  <div class="info" id="pinfo"></div>
+  <div class="stage" id="stage"></div>
+ </div>
+ <div class="ctr" id="pctr">
+  <button id="pdn" aria-label="Forrige variant" title="Forrige variant">‹ Var.</button>
+  <button id="pread" aria-label="Les opp" title="Les opp">🔊</button>
+  <button id="go">Start</button>
+  <button id="pup" aria-label="Neste variant" title="Neste variant">Var. ›</button>
+  <button id="pnext">Neste →</button>
+ </div>
+</div>
+
+<dialog id="dlg"><div class="in" id="dlgin"></div></dialog>
+
+<script src="lk-data.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const COL={rød:'#e63946',blå:'#2f6bff',gul:'#ffc400',grønn:'#1fa95b',oransje:'#f77f00',lilla:'#8a4fd6'};
+const CN=Object.keys(COL);
+const DIRS={fram:'↑',bak:'↓',venstre:'←',høyre:'→'};
+const DIR8={fram:'↑',bak:'↓',venstre:'←',høyre:'→','skrått fram til venstre':'↖','skrått fram til høyre':'↗','skrått bak til venstre':'↙','skrått bak til høyre':'↘'};
+const COMP={fram:'Nord',bak:'Sør',venstre:'Vest',høyre:'Øst'};
+const CITY={fram:'Oslo',bak:'Berlin',venstre:'London',høyre:'Moskva'};
+const TL={L:'Lav tone',M:'Middels tone',H:'Høy tone',K:'Kort tone',G:'Lang tone',S:'Svak tone',T:'Sterk tone'};
+const EL={venstre:'Venstre øre',høyre:'Høyre øre',begge:'Begge ører'};
+const KIND={opp:'Oppvarming',rep:'Repetisjon',h:'Hovedøvelse',lek:'Avslapping',ned:'Nedtrapping'};
+const EM=Object.fromEntries(EX.map(e=>[e.id,e]));
+const PN=Object.fromEntries(exercises.map(e=>[e.nr,e]));
+const KL={Somatosensorisk:'S',Auditiv:'A',Visuell:'V'};
+const baseNr=id=>id==='INTRO'?'E32':String(id).replace(/[a-e]$/,'');
+const progs=nr=>EX.filter(e=>baseNr(e.id)===nr);
+const LVO={E:0,M:1,F:2};
+const PERM=exercises.slice().sort((a,b)=>LVO[a.level]-LVO[b.level]||parseInt(a.nr.slice(1))-parseInt(b.nr.slice(1)));
+const symImg=(s,sz=26)=>symbols[s]?`<img src="${symbols[s]}" alt="" width="${sz}" height="${sz}" style="vertical-align:middle;margin-inline-end:6px">`:'';
+const permTag=nr=>{const t=tags[nr];return t?`<span class="ptag">${symImg(t.s)}<span class="tag ${KL[t.k]}">${esc(t.s)}</span></span>`:'<span class="tag none">Uten symbol</span>'};
+function permBlock(nr,openIt){const d=details[nr],e=PN[nr];if(!d||!e)return '';
+ const li=a=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ return `<details class="perm"${openIt?' open':''}><summary>Fra permen: ${e.nr} ${esc(e.name)} · s. ${e.page}</summary>${d.setup?`<p><b>Oppsett.</b> ${esc(d.setup)}</p>`:''}${d.ov?.length?`<h4>Øvelser</h4>${li(d.ov)}`:''}${d.var?.length?`<h4>Variasjoner</h4>${li(d.var)}`:''}${d.tips?.length?`<h4>Å tenke på</h4>${li(d.tips)}`:''}</details>`}
+const cap=s=>String(s)[0].toUpperCase()+String(s).slice(1);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- state ---------- */
+const KEY='hjernetrening-v1';
+const DEF={week:1,cyc:12,lk:[],set:{voice:'auto',len:60,tempo:1,auto:1,hint:1,ann:{kind:'col',n:'4',iv:'3',via:'both'}},t:0};
+let S=JSON.parse(JSON.stringify(DEF));
+const merge=r=>{const o=Object.assign(JSON.parse(JSON.stringify(DEF)),r);o.set=Object.assign({},DEF.set,r.set);if(!Array.isArray(o.lk))o.lk=[];if(![6,8,12].includes(+o.cyc))o.cyc=12;if(![10,30,45,60].includes(+o.set.len))o.set.len=60;if(o.set.auto===undefined)o.set.auto=1;o.set.ann=Object.assign({},DEF.set.ann,r.set?.ann);return o};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=merge(r)}catch(e){}
+let docRef=null,saveT=0;
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ clearTimeout(saveT);saveT=setTimeout(()=>{docRef?.set(JSON.parse(JSON.stringify(S))).catch(()=>{})},800)}
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=(a,not)=>{let x,n=0;do x=a[Math.floor(Math.random()*a.length)];while(a.length>1&&x===not&&++n<20);return x};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const plan=()=>PLANS[S.cyc];
+const nW=()=>plan().length;
+const wk=w=>plan()[w-1];
+const mainsOf=w=>wk(w)[3].map(x=>{const [id,sub]=x.split(':');return {id,sub}});
+const NMAIN={60:4,45:3,30:2,10:1};
+const weekDone=w=>S.lk.filter(l=>l.cyc===S.cyc&&l.week===w);
+
+/* ---------- økt ---------- */
+function pickWU(b,p,kind,w,n){
+ let list=p==='X'?[...new Map(['V','A','S'].flatMap(q=>WT[b][kind][q]).map(x=>[x[0],x])).values()]:WT[b][kind][p];
+ const off=(w*2+(kind==='ned'?1:0))%list.length;
+ const rot=list.slice(off).concat(list.slice(0,off));
+ const want=kind==='opp'?'A':'P';
+ rot.sort((a,c)=>(a[1]===want?0:1)-(c[1]===want?0:1));
+ const out=[rot[0]];for(const x of rot.slice(1)){if(out.length>=n)break;out.push(x)}
+ return out.map(x=>x[0])}
+function lastRep(){for(let i=S.lk.length-1;i>=0;i--){const ex=(S.lk[i].ex||[]).filter(x=>x.k==='h'&&EM[x.id]);if(ex.length)return ex[ex.length-1]}return {id:'INTRO',lv:1}}
+function build(w,L){const [b,p]=wk(w),mains=mainsOf(w).slice(0,NMAIN[L]);let mi=0;const st=[];
+ for(const [k,m] of STRUCT[L]){const dur=m*60;
+  if(k==='opp'||k==='ned'){const items=pickWU(b,p,k,w,m>=3?3:m>=2?2:1);items.forEach(n=>st.push({k,id:n,dur:Math.round(dur/items.length)}))}
+  else if(k==='rep'){const r=lastRep();st.push({k,id:r.id,lv:r.lv,dur})}
+  else if(k==='h'){const x=mains[mi++];if(x)st.push({k,id:x.id,sub:x.sub,lv:1,dur})}
+  else if(k==='lek')st.push({k,id:(w-1)%LEK.length,dur})}
+ return st}
+const stName=s=>s.k==='opp'||s.k==='ned'?WU[s.id].n:s.k==='lek'?'Lek':s.id==='FREE'?PN[s.nr].name:EM[s.id].n;
+const stSub=s=>s.k==='h'?(EM[s.id].id+' · '+SUB[s.sub]):s.k==='rep'?(s.id==='INTRO'?'Oppstart av syklusen':`${s.id} · variant ${s.lv}`):s.k==='lek'?LEK[s.id].split(':')[0]:'';
+function eqOf(st){const set=new Set();st.filter(s=>s.k==='h'||s.k==='rep').forEach(s=>EM[s.id].eq.split(/,\s*/).forEach(x=>{if(!/^ingen$/i.test(x))set.add(x)}));return [...set]}
+
+/* ---------- render ---------- */
+const tagH=(sub)=>`<span class="tag ${PERC[sub]}">${SUB[sub]}</span>`;
+const exTags=e=>e.sub.length?e.sub.map(tagH).join(''):'<span class="tag none">Uten symbol</span>';
+function render(){
+ if(S.week>nW())S.week=nW();
+ const w=S.week,[b,p,tp,list]=wk(w),L=+S.set.len;
+ $('htitle').innerHTML=`Uke ${w}<br><em>${BASIS[b]}</em>`;
+ $('sub').textContent=`${PERCN[p]}${tp?' · tyngdepunkt '+SUB[tp].toLowerCase():''} · syklus på ${nW()} uker`;
+ $('wn').textContent=`Uke ${w}/${nW()}`;
+ $('lenrow').innerHTML=[60,45,30,10].map(n=>`<button data-len="${n}" aria-pressed="${n===L}">${n} min</button>`).join('');
+ const st=build(w,L);
+ $('msteps').innerHTML=st.map(s=>`<div class="st"><span class="kd">${KIND[s.k]}</span><span class="nm">${esc(stName(s))}${stSub(s)?`<small>${esc(stSub(s))}</small>`:''}</span><span class="m">${s.dur%60?fmt(s.dur):s.dur/60+' min'}</span></div>`).join('');
+ $('mlen').textContent=`${L} minutter · ${st.filter(s=>s.k==='h').length} hovedøvelser`;
+ const dn=weekDone(w);$('mdone').textContent=dn.length?`Gjennomført ${dn.length}× · sist ${dn[dn.length-1].d.split('-').reverse().slice(0,2).join('.')}`:'';
+ $('mgo').textContent=dn.length?'Start økta igjen':'Start økta';
+ const ms=mainsOf(w);
+ const nd=plan().filter((_,i)=>weekDone(i+1).length).length,pc=nd/nW(),C=2*Math.PI*40;
+ $('ring').innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#2a2a31" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}" transform="rotate(-90 50 50)"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><text x="50" y="56" text-anchor="middle" font-size="20" font-weight="800" font-family="Archivo,sans-serif" fill="#f5f5f6">${Math.round(pc*100)}%</text></svg><div><b>${nd} av ${nW()}</b><div class="note">uker gjennomført</div></div>`;
+ $('focus').innerHTML=`<div class="row"><span class="lbl">Basiskompleks</span><span class="val">${BASIS[b]}</span></div>
+  <div class="row"><span class="lbl">Oppfatning</span><span class="val">${PERCN[p]}</span></div>
+  <div class="row"><span class="lbl">Tyngdepunkt</span><span>${tp?tagH(tp):ms.map(x=>tagH(x.sub)).join('')}</span></div>`;
+ const eq=eqOf(st);const need=[];
+ if(st.some(s=>(s.k==='h'||s.k==='rep')&&EM[s.id].v.some(v=>v.q&&(v.q.type==='pan'||v.q.pan))))need.push('hodetelefoner');
+ $('eq').innerHTML=eq.length?esc(eq.join(' · ')):'Ingen utstyr trengs.';
+ // plan
+ $('cycrow').innerHTML=[12,8,6].map(n=>`<button data-cyc="${n}" aria-pressed="${n===S.cyc}">${n} uker</button>`).join('');
+ $('cycnote').textContent=S.cyc===12?'Lang syklus (9–12 uker) fra planleggingsheftet. Basiskompleksene går i fast rekkefølge, og oppfatningskomplekset skifter hver tredje uke.':'Kort syklus (6–8 uker) fra planleggingsheftet. Med 6 uker brukes de seks første ukene.';
+ $('cal').innerHTML=plan().map((x,i)=>{const n=i+1,ok=weekDone(n).length;return `<button data-w="${n}" class="${n===w?'cur':''} ${ok?'ok':''}" style="border-top-color:var(--p${x[1]})" aria-label="Uke ${n}${ok?', gjennomført':''}"><b>Uke ${n}</b><span>${BASIS[x[0]]}</span><span>${PERCN[x[1]]}</span>${ok?`<span class="okm">✓ ${ok}×</span>`:''}</button>`}).join('');
+ $('ptab').innerHTML=`<tr><th>Uke</th><th>Basiskompleks</th><th>Oppfatning</th><th>Tyngdepunkt</th><th>Hovedøvelser (60 min)</th></tr>`+plan().map((x,i)=>`<tr><td><b>${i+1}</b></td><td>${BASIS[x[0]]}</td><td>${PERCN[x[1]]}</td><td>${x[2]?SUB[x[2]]:x[3].map(y=>SUB[y.split(':')[1]]).join(' · ')}</td><td>${x[3].map(y=>{const id=y.split(':')[0];return `${id} ${esc(EM[id].n)}`}).join('<br>')}</td></tr>`).join('');
+ renderLib();
+ for(const k of ['voice','tempo','auto','hint'])$('s-'+k).value=String(S.set[k]);
+}
+let filt='alle';
+function renderLib(){
+ const F=[['alle','Alle'],['E','E · Bevegelsesendring'],['M','M · Bevegelsesmønster'],['F','F · Bevegelsesflyt'],['S','Somatosensorisk'],['A','Auditiv'],['V','Visuell'],['u','Uten symbol'],['p','Med signalprogram']];
+ $('filt').innerHTML=F.map(([k,n])=>`<button data-f="${k}" aria-pressed="${k===filt}">${n}</button>`).join('');
+ const ok=e=>{const t=tags[e.nr];return filt==='alle'||e.level===filt||(t&&KL[t.k]===filt)||(filt==='u'&&!t)||(filt==='p'&&progs(e.nr).length)};
+ const L=PERM.filter(ok);
+ $('lib').innerHTML=L.map(e=>{const n=progs(e.nr).length;return `<button class="ex" data-p="${e.nr}"><span class="nr">${e.nr} · s. ${e.page}</span><b>${esc(e.name)}</b><span>${permTag(e.nr)}</span>${n?`<span class="progt">Signalprogram for egentrening</span>`:''}</button>`}).join('')||'<p class="note">Ingen øvelser i dette utvalget.</p>';
+ $('libn').textContent=`${L.length} av ${exercises.length} øvelser`;
+}
+
+/* ---------- lyd ---------- */
+let tts=null,ac=null;
+window.claude?.use?.('tts')?.then(t=>{tts=t}).catch(()=>{});
+const nbVoice=()=>{try{return speechSynthesis.getVoices().find(v=>/^(nb|no|nn)\b/i.test(v.lang.replace('_','-')))}catch(e){return null}};
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+function say(text,cue){const m=S.set.voice;if(m==='off')return;
+ const useClaude=m==='claude'?!!tts:m==='auto'?(!nbVoice()&&!!tts):false;
+ if(useClaude){try{tts.stop?.()}catch(e){}tts.speak(text,{language:'nb'}).catch(e=>{if(/lang|invalid|arg/i.test(e?.code||''))tts.speak(text).catch(()=>{})});return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='nb-NO';const v=nbVoice();if(v)u.voice=v;u.rate=cue?1.1:.98;speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}try{tts?.stop?.()}catch(e){}}
+const actx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+function tone(f=880,ms=70,vol=.15,pan=0,at=0){try{const c=actx(),t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.setValueAtTime(vol,t+ms/1000-.03>t+.012?t+ms/1000-.03:t+.013);g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
+ let last=g;if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);last=p}
+ o.connect(g);last.connect(c.destination);o.start(t);o.stop(t+ms/1000+.03)}catch(e){}}
+const beep=(f,ms,vol)=>tone(f,ms,vol);
+function playKey(k,close){
+ if(k.length===3){[...k].forEach((c,i)=>tone(c==='L'?(close?440:330):880*(close?.6:1),220,.22,0,i*.3));return}
+ const F={L:close?440:330,M:523,H:close?523:880};
+ if(F[k])tone(F[k],320,.22);else if(k==='K')tone(600,120,.22);else if(k==='G')tone(600,750,.22);else if(k==='S')tone(600,320,.025);else if(k==='T')tone(600,320,.4)}
+const seqLabel=k=>[...k].map(c=>c==='L'?'lav':'høy').join('–');
+const tLabel=k=>k.length===3?'Tonerekke '+seqLabel(k):TL[k];
+function playPan(k,soft){tone(750,160,soft?.03:.28,k==='venstre'?-1:k==='høyre'?1:0)}
+
+/* ---------- spiller ---------- */
+let P=null,tick=0,wl=null,cd=0;
+const stage=$('stage');
+const step=()=>P.steps[P.i];
+const isEx=s=>(s.k==='h'||s.k==='rep')&&s.id!=='FREE';
+const cue=()=>{const s=step();if(s.id==='FREE')return Object.assign({type:'free'},S.set.ann);return isEx(s)?EM[s.id].v[s.lv-1].q:null};
+const KN={main:'Økt',one:'Prøv øvelse'};
+function open(kind,w,steps){P={kind,week:w,steps,i:0,left:steps[0].dur,run:false,res:[]};$('pl').classList.add('on');document.body.style.overflow='hidden';try{actx()}catch(e){}showStep();autoRead()}
+function showStep(){stopCues();clearCd();const s=step();P.rating=false;P.half=0;P.pw=0;
+ $('pstep').textContent=`${KIND[s.k]} · del ${P.i+1} av ${P.steps.length}`;$('pname').textContent=stName(s);
+ $('pprog').style.width=(P.i/P.steps.length*100)+'%';
+ const ex=isEx(s);
+ if(ex){const e=EM[s.id],v=e.v[s.lv-1];
+  $('pinfo').innerHTML=`<div><span class="chip">${e.id==='INTRO'?'Oppstart':e.id} · ${BASIS[e.b]}</span><span class="chip">Permen s. ${e.page}</span></div>
+  ${s.k==='h'?`<p style="margin:6px 0">Fokus nå: ${tagH(s.sub)}</p>`:s.k==='rep'?`<p class="note" style="margin:6px 0">Repetisjon: siste variant fra forrige økt.</p>`:''}
+  <p class="d">${esc(e.d)}</p>${PN[baseNr(e.id)]?`<p>${permTag(baseNr(e.id))}</p>`:''}
+  <p class="note">Utstyr: ${esc(e.eq)}</p>
+  <div class="lv"><b>Variant ${s.lv} av ${e.v.length}</b><span class="dots">${e.v.map((_,i)=>`<i class="${i<s.lv?'f':''}"></i>`).join('')}</span></div>
+  <p class="txt">${esc(v.t)}</p>${legend(v.q)}
+  ${e.lydnote?`<p class="note">${esc(e.lydnote)}</p>`:''}
+  ${PN[baseNr(e.id)]?permBlock(baseNr(e.id)):''}
+  <div class="rule">Gå til neste variant når du klarer 3–5 av 10. Øvelsen stopper når tiden er ute${e.b==='F'?'. Bytt den faste bevegelsen først etter minst tre plutselige utfordringer':''}.</div>`;
+ }else if(s.id==='FREE'){const e=PN[s.nr];$('pinfo').innerHTML=`<div><span class="chip">${e.nr} · ${BASIS[e.level]}</span><span class="chip">Permen s. ${e.page}</span></div><p>${permTag(s.nr)}</p>${permBlock(s.nr,true)}<h3 style="margin-top:14px">Annonsøren</h3><div id="annui"></div><div class="rule">Bytt variasjon når du klarer 3–5 av 10. Øvelsen stopper når tiden er ute.</div>`;annSetUI()}
+ else if(s.k==='lek'){$('pinfo').innerHTML=`<p class="txt">${esc(LEK[s.id])}</p><p class="note">Avslappingsleken gir hodet en pause. Ha det moro, ikke prøv å bli best.</p>`}
+ else{const u=WU[s.id];$('pinfo').innerHTML=`<p class="note">${KIND[s.k]} · hjerneøvelse nr. ${s.id}</p><p class="txt">${esc(u.t)}</p>${u.eyes&&visualWeek()?`<p><b>Øynene:</b> ${esc(u.eyes)}</p>`:''}${u.sw?`<p class="note">${esc(u.swt||'Bytt side')} halvveis – appen sier fra.</p>`:''}`}
+ $('pdn').style.visibility=$('pup').style.visibility=ex?'visible':'hidden';
+ if(ex){$('pdn').disabled=s.lv<=1;$('pup').disabled=s.lv>=EM[s.id].v.length}
+ $('pnext').textContent=P.i===P.steps.length-1?'Ferdig':'Neste →';
+ setRun(false);idle();clock()}
+const visualWeek=()=>{const p=wk(P.week)[1];return p==='V'||p==='X'};
+function legend(q){if(!q)return '';const m=q.map||q.ann?.map;let rows=[];
+ const sw=k=>`<s style="background:${COL[k]||'var(--ink)'};color:${k==='gul'?'#14161c':'#fff'}">${esc(tokTxt(q,k))}</s>`;
+ if(q.type==='tone'||q.tone)rows=Object.entries(q.map).map(([k,v])=>`<div><button class="s" data-tone="${k}" data-close="${q.close?1:0}">▶ ${tLabel(k)}</button><span>${esc(v)}</span></div>`);
+ else if(q.type==='pan'||q.pan)rows=Object.entries(q.map||{venstre:'Venstre side',høyre:'Høyre side'}).map(([k,v])=>`<div><button class="s" data-pan="${k}">▶ ${EL[k]}</button><span>${esc(v)}</span></div>`);
+ else if(m&&!['nums10','alpha'].includes(q.set||q.ann?.set))rows=Object.entries(m).map(([k,v])=>`<div>${sw(k)}<span>${esc(v)}</span></div>`);
+ else if(m)rows=Object.values(m).map(v=>`<div><s>•</s><span>${esc(v)}</span></div>`);
+ let extra='';
+ if(q.type==='pan'||q.pan)extra+=`<p class="note">Bruk hodetelefoner. Test lyden med knappene.${q.words?' Ordet etter pipet: '+q.words.join(', ')+'.':''}${q.vol?' Noen pip er svake.':''}</p>`;
+ if(q.via==='clash')extra+=`<p class="note">Lyd og bilde er ulike. ${q.prio==='show'?'Det du ser, gjelder.':'Det du hører, gjelder.'}</p>`;
+ if(q.alias==='compass')extra+='<p class="note">Nord = fram · Sør = bak · Vest = venstre · Øst = høyre</p>';
+ if(q.alias==='city'||q.alias==='mix'||q.alias==='clash')extra+='<p class="note">Oslo = fram · Berlin = bak · London = venstre · Moskva = høyre</p>';
+ return (rows.length?`<div class="leg">${rows.join('')}</div>`:'')+extra}
+function tokTxt(q,k){const s=q.set||q.ann?.set||'';if(/^dir/.test(s)||s==='multi')return (DIR8[k]||'')+' '+k;if(s==='lr')return (DIRS[k]||'')+' '+k;if(/^deg/.test(s))return k+'°';return cap(k)}
+function idle(){stage.className='stage';stage.style.background='';const s=step();
+ const paused=P.left<s.dur;
+ stage.innerHTML=`<div class="h">${paused?'Pause. Trykk Fortsett.':s.k==='h'||s.k==='rep'?(cue()?'Les instruksjonen. Signalene starter når du trykker Start.':'Denne varianten har ingen signaler fra appen. Følg instruksjonen til tiden er ute.'):'Trykk Start når du er klar.'}</div><div id="cdw"></div>`}
+function clock(){$('pclock').textContent=fmt(Math.max(0,P.left))}
+function setRun(r){P.run=r;const b=$('go');b.textContent=r?'Pause':(P.left<step().dur?'Fortsett':'Start');b.classList.toggle('p',r);
+ clearInterval(tick);if(r){tick=setInterval(onTick,1000);try{navigator.wakeLock?.request('screen').then(x=>wl=x).catch(()=>{})}catch(e){}}
+ else{try{wl?.release();wl=null}catch(e){}}}
+function onTick(){P.left--;clock();const s=step();
+ if(P.left===10)beep(660,90,.12);
+ const u=(s.k==='opp'||s.k==='ned')&&WU[s.id];
+ if(u?.sw&&!P.half&&P.left<=s.dur/2){P.half=1;beep(990,120,.15);say(u.swt||'Bytt side',1)}
+ if(isEx(s)&&EM[s.id].patch&&!P.pw&&P.left===120&&s.dur>=360){P.pw=1;say('Ta av øyelappen eller brillene, og hvil øynene.',1)}
+ if(P.left<=0)timeUp()}
+function go(){clearCd();if(P.rating||P.over)return;if(P.run){setRun(false);stopCues();idle();hush();return}
+ beep(990,60,.06);setRun(true);runCues()}
+function record(){const s=step();if(isEx(s)){const i=P.res.findIndex(x=>x.i===P.i);const r={i:P.i,k:s.k,id:s.id,lv:s.lv};if(i>=0)P.res[i]=r;else P.res.push(r)}}
+function timeUp(){setRun(false);stopCues();record();tone(1046,200,.2);tone(1318,300,.2,0,.22);
+ if(P.i>=P.steps.length-1){say('Tid. Økta er ferdig.');finish();return}
+ say('Tid.');setTimeout(()=>{if(P&&!P.over&&!P.run){next()}},1200)}
+function next(){if(P.i>=P.steps.length-1){finish();return}P.i++;P.left=step().dur;showStep();autoRead()}
+function readText(){const s=step();
+ if(s.id==='FREE'){const e=PN[s.nr];return `${e.name}. ${details[e.nr]?.setup||''} Annonsøren gir ${ANNK[S.set.ann.kind].toLowerCase()}.`}
+ if(s.k==='opp'||s.k==='ned'){const u=WU[s.id];return `${KIND[s.k]}. ${u.n}. ${u.t} ${u.eyes&&visualWeek()?'Øynene: '+u.eyes:''}`}
+ if(s.k==='lek')return 'Avslapping. '+LEK[s.id];
+ const e=EM[s.id],v=e.v[s.lv-1],q=v.q;let t=`${s.k==='rep'?'Repetisjon. ':''}${e.n}. ${s.lv===1?e.d+' ':''}Variant ${s.lv}. ${v.t}`;
+ const m=q?.map||q?.ann?.map;
+ if(q&&(q.type==='tone'||q.tone))t+=' '+Object.entries(q.map).map(([k,x])=>`${tLabel(k)}: ${x}.`).join(' ');
+ else if(q&&(q.type==='pan'||q.pan)&&q.map)t+=' '+Object.entries(q.map).map(([k,x])=>`${EL[k]}: ${x}.`).join(' ');
+ else if(m&&!['nums10','alpha'].includes(q.set||q.ann?.set))t+=' '+Object.entries(m).map(([k,x])=>`${tokTxt(q,k).replace(/[↑↓←→↖↗↙↘]/g,'').trim()}: ${x}.`).join(' ');
+ return t.replace(/→/g,'til').replace(/–/g,' ').replace(/«|»/g,'')}
+function read(){say(readText())}
+function autoRead(){const a=+S.set.auto;if(!a)return;setTimeout(()=>{if(!P||P.over)return;read();if(a===1){const s=step(),n=Math.min(30,Math.max(isEx(s)?12:6,Math.round(readText().length/14)));countdown(n)}},350)}
+function countdown(n){clearCd();let left=n;const f=()=>{const w=$('cdw');if(!P||P.run||P.over)return;if(w)w.innerHTML=`<p class="cd">Starter om ${left} s</p>`;if(left<=0){go();return}left--;cd=setTimeout(f,1000)};f()}
+function clearCd(){clearTimeout(cd);cd=0;const w=$('cdw');if(w)w.innerHTML=''}
+function chLv(d){const s=step(),n=EM[s.id].v.length,nv=s.lv+d;if(nv<1||nv>n)return;const was=P.run;s.lv=nv;record();
+ const left=P.left;showStep();P.left=left;clock();$('go').textContent=P.left<s.dur?'Fortsett':'Start';
+ if(+S.set.auto)read();if(was){setTimeout(()=>{if(P&&!P.run&&!P.over){setRun(true);runCues()}},Math.min(9000,1500+readText().length*45))}}
+function finish(){if(P.over)return;record();const log={d:today(),ts:Date.now(),cyc:S.cyc,week:P.week,len:P.len||+S.set.len,kind:P.kind,ex:P.res.map(({k,id,lv})=>({k,id,lv}))};
+ if(P.kind==='main'&&P.res.length){S.lk.push(log);S.lk=S.lk.slice(-200);save()}
+ const w=P.week,kind=P.kind;stopCues();setRun(false);P.over=1;
+ $('pprog').style.width='100%';
+ $('pinfo').innerHTML=`<h2>Økta er ferdig</h2><div class="sum">${P.res.map(x=>`<div><span>${esc(EM[x.id].n)}</span><b>til variant ${x.lv}</b></div>`).join('')||'<p class="note">Ingen øvelser registrert.</p>'}</div><p class="note">Neste økt starter med siste variant av den siste hovedøvelsen.</p>`;
+ stage.className='stage';stage.style.background='';
+ stage.innerHTML=`<div class="rate"><h3>Godt jobbet!</h3>${kind==='main'&&w<nW()?`<button class="pri big" id="nxw">Gå videre til uke ${w+1}</button>`:''}<button id="cls">Tilbake</button></div>`;
+ $('pctr').style.display='none';say('Godt jobbet!');
+ $('nxw')?.addEventListener('click',()=>{S.week=w+1;save();close()});$('cls').addEventListener('click',close)}
+function close(){stopCues();clearCd();if(P)setRun(false);hush();P=null;$('pl').classList.remove('on');$('pctr').style.display='';document.body.style.overflow='';render()}
+
+/* ---------- signalmotor ---------- */
+let TM=[],raf=0;
+function stopCues(){TM.forEach(clearTimeout);TM=[];cancelAnimationFrame(raf);raf=0;if(P)P.cs={}}
+const later=(f,ms)=>{TM.push(setTimeout(()=>{if(P?.run)f()},ms))};
+const T=()=>+S.set.tempo;
+const ivms=(iv,d=[3,4.5])=>rnd(...(iv||d))*1000/T();
+const hintOn=()=>+S.set.hint;
+function show(html,bg){stage.className='stage'+(bg?' lit':'');stage.style.background=bg||'';stage.innerHTML=html}
+function runCues(){const s=step();P.cs={n:0};
+ if(s.k==='opp'||s.k==='ned'){const u=WU[s.id];if(u.breath){breath();return}show(`<div class="wu"><h3>${esc(u.n)}</h3><p>${esc(u.t)}</p>${u.eyes&&visualWeek()?`<p><b>Øynene:</b> ${esc(u.eyes)}</p>`:''}</div>`);return}
+ if(s.k==='lek'){show(`<div class="wu"><h3>Lek</h3><p>${esc(LEK[s.id])}</p></div>`);return}
+ const q=cue();if(!q){show(`<div><div class="w" id="bigc"></div><div class="h">Følg instruksjonen</div></div>`);const f=()=>{const b=$('bigc');if(b)b.textContent=fmt(P.left);later(f,500)};f();return}
+ H[q.type](q)}
+const ready=(t='Gjør deg klar …')=>show(`<div class="h">${t}</div>`);
+
+/* tokens for kunngjøringer */
+function keysOf(q){const s=q.set;
+ if(q.map&&!['nums10','alpha','dir8','clock','deg'].includes(s))return Object.keys(q.map);
+ let m;if((m=/^col(\d)/.exec(s)))return CN.slice(0,+m[1]);if((m=/^num(\d)/.exec(s)))return Array.from({length:+m[1]},(_,i)=>String(i+1));
+ if(s==='dir4')return Object.keys(DIRS);if(s==='dir8')return Object.keys(DIR8);if(s==='clock')return Array.from({length:12},(_,i)=>String(i+1));
+ if(s==='lr')return ['venstre','høyre'];if(s==='deg')return ['90','180','270','360'];return ['1','2','3','4']}
+function calcFor(n){n=+n;if(Math.random()<.5){const a=ri(0,n);return [`${a} + ${n-a}`,`${a} pluss ${n-a}`]}const b=ri(1,6);return [`${n+b} − ${b}`,`${n+b} minus ${b}`]}
+function tok(q,k){ // -> {big, bg, fg, say, act, clk}
+ const s=q.set,m=q.map;let o={big:cap(k),say:cap(k),act:m?.[k]||''};
+ if(/^col/.test(s)){o.bg=COL[k];o.fg=k==='gul'?'#14161c':'#fff'}
+ else if(s==='dir4'){o.big=DIRS[k];o.say=cap(k);
+  const al=q.alias==='mix'?pick(['compass','city']):q.alias;
+  if(al==='compass')o.say=COMP[k];else if(al==='city')o.say=CITY[k];
+  else if(al==='clash'){const other=pick(Object.keys(DIRS).filter(x=>x!==k));o.say=`${COMP[other]}, ${CITY[k]}`}}
+ else if(s==='dir8'){o.big=DIR8[k];o.say=cap(k);o.act=m?.[k]||cap(k)}
+ else if(s==='lr'){o.big=DIRS[k];o.say=cap(k)}
+ else if(/^deg/.test(s)){o.big=k+'°';o.say=k+' grader';o.act=m?.[k]||''}
+ else if(s==='clock'){o.clk=k;o.say=k;o.act=''}
+ else if(s==='multi'){const t=pick(['dir','num','col']);if(t==='dir'){o.big=DIRS[k];o.say=cap(k)}else if(t==='num'){const n={venstre:1,bak:2,høyre:3,fram:4}[k];o.big=String(n);o.say=String(n)}else{const c={venstre:'rød',høyre:'blå',bak:'gul',fram:'grønn'}[k];o.bg=COL[c];o.fg=c==='gul'?'#14161c':'#fff';o.big=cap(c);o.say=cap(c)}}
+ if(q.calc&&/^\d+$/.test(k)&&s!=='clock'){const [a,b]=calcFor(k);o.big=a;o.say=b}
+ if(q.hand){const h=pick(['rød','blå']);o.bg=COL[h];o.fg='#fff';o.say=`${cap(h)}, ${o.say}`;o.big=`${o.big}`;o.act=`${h==='rød'?'Høyre':'Venstre'} hånd · ${o.act}`}
+ if(q.extra){const x=pick(q.extra);o.say+=', '+x;o.big+=' · '+x;o.act+=' – '+x}
+ return o}
+function randTok(q){const s=q.set;
+ if(s==='nums10'){const n=ri(1,10);let [b,sy]=[String(n),String(n)];if(q.calc)[b,sy]=calcFor(n);return {big:b,say:sy,act:q.map[n%2?'odd':'even']}}
+ if(s==='alpha'){const L='ABDEFGHIKLMNOPRSTUVY',l=pick(L.split(''));return {big:l,say:l,act:q.map['AEIOUY'.includes(l)?'vok':'kon']}}
+ const k=pick(keysOf(q),P.cs.l);P.cs.l=k;return Object.assign(tok(q,k),{k})}
+function clockSvg(n){const r=42;return `<svg class="clk" viewBox="0 0 100 100" aria-label="Klokke"><circle cx="50" cy="50" r="48" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>${Array.from({length:12},(_,i)=>{const v=i+1,a=v/12*Math.PI*2,x=50+r*Math.sin(a),y=50-r*Math.cos(a),on=String(v)===String(n);return `${on?`<circle cx="${x}" cy="${y}" r="7" fill="var(--r)"/>`:''}<text x="${x}" y="${y+2.6}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="Archivo,sans-serif" fill="${on?'#fff':'var(--ink)'}">${v}</text>`}).join('')}<circle cx="50" cy="50" r="2" fill="var(--ink)"/></svg>`}
+function annShow(q,o,viaIn){
+ let via=viaIn||q.via||'both';if(via==='mix')via=pick(['say','show','both']);
+ let shown=o,said=o;
+ if(via==='clash'){const k2=pick(keysOf(q).filter(x=>x!==o.k));const o2=Object.assign(tok(q,k2),{k:k2});if(q.prio==='show'){said=o2}else{shown=o2}via='both'}
+ const hint=hintOn()&&o.act?`<div class="a" style="color:${o.fg||'inherit'}">${esc(o.act)}</div>`:'';
+ if(via==='say'){show(`<div><div class="ic">🔊</div><div class="a" id="hint"></div></div>`);if(hintOn()&&o.act)TM.push(setTimeout(()=>{const h=$('hint');if(h)h.textContent=o.act},1300))}
+ else if(o.clk||shown.clk)show(`<div style="display:grid;justify-items:center;width:100%">${clockSvg(shown.clk)}</div>`);
+ else show(`<div><div class="w" style="color:${shown.fg||'var(--ink)'}">${esc(shown.big)}</div>${shown===o?hint:''}</div>`,shown.bg);
+ if(via==='show')beep(1000,40,.05);else say(said.say,1)}
+const H={
+ ann(q){const f=()=>{annShow(q,randTok(q));later(f,ivms(q.iv))};ready();later(f,1500)},
+ call(q){const f=()=>{const w=pick(q.w,q.w.length>1?P.cs.l:null);P.cs.l=w;show(`<div class="w">${esc(w)}</div>`);say(w,1);beep(700,60,.08);later(f,ivms(q.iv))};ready('Hør etter signalet');later(f,2000)},
+ math(q){const f=()=>{const [t,a]=prob(q.d);show(`<div><div class="w" style="font-size:clamp(48px,10vw,120px)">${t}</div><div class="a" id="ma"></div></div>`);say(t.replace('+',' pluss ').replace('−',' minus ').replace('×',' ganger '),1);
+   const iv=ivms(q.iv);TM.push(setTimeout(()=>{const m=$('ma');if(m&&P?.run)m.textContent='= '+a},iv*.7));later(f,iv)};f()},
+ tone(q){const keys=Object.keys(q.map);const f=()=>{const k=pick(keys,P.cs.l);P.cs.l=k;show(`<div><div class="ic">♪</div><div class="a" id="hint"></div></div>`);playKey(k,q.close);
+   if(hintOn())TM.push(setTimeout(()=>{const h=$('hint');if(h&&P?.run)h.textContent=`${tLabel(k)}: ${q.map[k]}`},1400));later(f,ivms(q.iv,[3.5,5]))};ready('Lytt etter tonene');later(f,1500)},
+ pan(q){const keys=Object.keys(q.map);const f=()=>{const k=pick(keys,P.cs.l);P.cs.l=k;const soft=q.vol&&Math.random()<.3;const w=q.words?pick(q.words):'';
+   show(`<div><div class="ic">🎧</div><div class="a" id="hint"></div></div>`);playPan(k,soft);if(w)TM.push(setTimeout(()=>say(w,1),350));
+   if(hintOn())TM.push(setTimeout(()=>{const h=$('hint');if(h&&P?.run)h.textContent=`${EL[k]}${soft?' (svak)':''}: ${q.map[k]}${w?' · '+w:''}`},1500));later(f,ivms(q.iv,[3.5,5]))};ready('Hodetelefoner på. Lytt.');later(f,1500)},
+ metro(q){metro(q);if(q.ann){const a=q.ann;const f=()=>{if(a.keys){const w=pick(a.keys);flash(w);say(w,1)}else{const o=randTok(a);flash(o.big,o.bg,hintOn()?o.act:'',o.fg);if(a.via!=='show')say(o.say,1)}later(f,ivms(a.iv,[8,12]))};later(f,ivms(a.iv,[6,9]))}},
+ flow(q){if(q.bpm)metro(q);else show(`<div><div class="w" style="font-size:clamp(36px,7vw,80px)">Fast bevegelse</div><div class="h" id="fln">Hold den gående. Vent på signalet.</div></div>`);
+  const f=()=>{P.cs.n++;const n=P.cs.n;let big='Nå!',bg=COL.gul,fg='#14161c',act='';
+   if(q.tone){const k=pick(Object.keys(q.map),P.cs.l);P.cs.l=k;playKey(k,q.close);big='♪';act=hintOn()?`${tLabel(k)}: ${q.map[k]}`:'';bg=null;fg=null}
+   else if(q.pan){const ks=q.both?['venstre','høyre','begge']:['venstre','høyre'];const k=pick(ks);const soft=q.vol&&Math.random()<.4;playPan(k,soft);big='🎧';bg=null;fg=null;act=hintOn()?`${EL[k]}${soft?' (svak)':''}`:'';if(q.keys){const w=pick(q.keys);TM.push(setTimeout(()=>say(w,1),350));act+=' · '+w}}
+   else if(q.set){const o=randTok(q);big=o.big;bg=o.bg||null;fg=o.fg||null;act=hintOn()?o.act:'';say(o.say,1)}
+   else if(q.keys){big=pick(q.keys);say(big,1)}
+   else{say('Nå',1);tone(1200,80,.15)}
+   flash(big,bg,act,fg,n>=3&&n%3===0?'Du kan bytte den faste bevegelsen nå.':'');
+   later(f,ivms(null,[6,11]))};
+  later(f,ivms(null,[4,7]))},
+ dot(q){dot(q)},
+ peri(q){peri(q)}
+};
+const ANNK={dir:'Retninger',col:'Farger',num:'Tall',bok:'Bokstaver',klokke:'Klokketall',naa:'«Nå!»'};
+const ANN_N={dir:[2,4],col:[2,6],num:[2,9],bok:[2,12],klokke:[12,12],naa:[1,1]};
+function annSetUI(){const el=$('annui');if(!el)return;const a=S.set.ann,[lo,hi]=ANN_N[a.kind];
+ const sel=(k,lab,opts)=>`<label>${lab}<select data-annsel="${k}">${opts.map(([v,t])=>`<option value="${v}"${String(a[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`;
+ const ns=[];for(let i=lo;i<=hi;i++)ns.push([i,String(i)]);
+ el.innerHTML=`<div class="annset">${sel('kind','Signal',Object.entries(ANNK))}${lo<hi?sel('n','Antall',ns):''}${sel('iv','Hvert',[['1.5','1,5 s'],['2','2 s'],['3','3 s'],['4','4 s'],['6','6 s'],['9','9 s']])}${sel('via','Annonsering',[['both','Vis og si'],['say','Bare lyd'],['show','Bare syn'],['mix','Blandet'],['clash','Ulikt – syn gjelder']])}</div>`;
+ el.querySelectorAll('select').forEach(x=>x.onchange=()=>{const k=x.dataset.annsel;a[k]=x.value;if(k==='kind'){const [l2,h2]=ANN_N[a.kind];a.n=String(Math.min(h2,Math.max(l2,+a.n||4)))}save();annSetUI();if(P?.run){stopCues();runCues()}})}
+function freeKeys(a){const n=+a.n;return a.kind==='dir'?['venstre','høyre','opp','ned'].slice(0,Math.max(2,n)):a.kind==='col'?CN.slice(0,n):a.kind==='num'?Array.from({length:n},(_,i)=>String(i+1)):a.kind==='bok'?'ABCDEFGHIJKL'.slice(0,n).split(''):a.kind==='klokke'?Array.from({length:12},(_,i)=>String(i+1)):['Nå']}
+H.free=q=>{const keys=freeKeys(q),AR={venstre:'←',høyre:'→',opp:'↑',ned:'↓'};
+ const o=k=>q.kind==='col'?{big:cap(k),say:cap(k),bg:COL[k],fg:k==='gul'?'#14161c':'#fff'}:q.kind==='dir'?{big:AR[k],say:cap(k)}:q.kind==='naa'?{big:'Nå!',say:'Nå',bg:COL.gul,fg:'#14161c'}:{big:k,say:k};
+ const f=()=>{const k=pick(keys,P.cs.l);P.cs.l=k;let via=q.via==='mix'?pick(['say','show','both']):q.via;let shown=o(k),said=o(k);
+  if(via==='clash'&&keys.length>1){said=o(pick(keys.filter(x=>x!==k)));via='both'}
+  if(via==='say')show('<div class="ic">🔊</div>');
+  else if(q.kind==='klokke')show(`<div style="display:grid;justify-items:center;width:100%">${clockSvg(k)}</div>`);
+  else show(`<div class="w" style="color:${shown.fg||'var(--ink)'}">${esc(shown.big)}</div>`,shown.bg);
+  beep(1000,35,.05);if(via!=='show')say(said.say,1);
+  later(f,(+q.iv)*1000*rnd(.85,1.2)/T())};ready();later(f,1500)};
+function flash(big,bg,act='',fg,note=''){const keep=$('mb')?stage.querySelector('#mbw'):null;
+ const el=document.createElement('div');el.style.cssText=`position:absolute;inset:0;display:grid;place-items:center;background:${bg||'var(--soft)'};color:${fg||'var(--ink)'}`;
+ el.innerHTML=`<div><div class="w">${esc(big)}</div>${act?`<div class="a">${esc(act)}</div>`:''}${note?`<div class="a" style="font-size:16px;opacity:.85">${esc(note)}</div>`:''}</div>`;
+ stage.appendChild(el);TM.push(setTimeout(()=>el.remove(),Math.max(1500,2200/T())))}
+function metro(q){let bpm=q.bpm*T(),n=0,gap=0;show(`<div id="mbw"><div class="w" id="mb">1</div><div class="h" id="mh">Hold takten</div></div>`);
+ const f=()=>{n++;if(q.vary&&n%16===0){bpm=Math.max(40,Math.min(150,bpm*rnd(.8,1.25)));const h=$('mh');if(h)h.textContent='Nytt tempo'}
+  if(q.gaps&&n%12===0)gap=4;
+  const b=$('mb');const beat=(n-1)%(q.acc||4)+1;
+  if(gap>0){gap--;if(b){b.textContent='·';}const h=$('mh');if(h)h.textContent='Hold takten selv'}
+  else{tone(q.acc&&beat===1?1320:880,50,.14);if(b){b.textContent=beat;b.animate?.([{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:160})}}
+  later(f,60000/bpm)};f()}
+function dot(q){show(`<div class="dot" id="dt"></div>`);const sp=(q.sp||1)*T(),per=4200/sp;let t0=performance.now(),seg=0,fixed=50,diag=1,cur=[50,50],tgt=[50,50],num='';
+ const L=[20,50,80];
+ const step2=()=>{if(!P?.run)return;const t=performance.now()-t0,ph=Math.sin(t/per*Math.PI*2),d=$('dt');if(!d)return;
+  const s2=Math.floor(t/12000);if(s2!==seg){seg=s2;fixed=pick(L,fixed);diag=-diag}
+  let x=50,y=50;
+  if(q.path==='v'){x=fixed;y=50+40*ph}else if(q.path==='h'){y=fixed;x=50+42*ph}else if(q.path==='d'){x=50+38*ph;y=50+38*ph*diag}
+  else if(q.path==='circle'){x=50+38*Math.cos(t/per*Math.PI*2);y=50+38*ph}
+  else{if(Math.hypot(cur[0]-tgt[0],cur[1]-tgt[1])<1)tgt=[rnd(10,90),rnd(10,90)];const k=.018*sp;cur=[cur[0]+(tgt[0]-cur[0])*k,cur[1]+(tgt[1]-cur[1])*k];[x,y]=cur}
+  d.style.left=x+'%';d.style.top=y+'%';raf=requestAnimationFrame(step2)};
+ if(q.nums){const f=()=>{num=String(ri(1,9));const d=$('dt');if(d)d.textContent=num;later(f,2500/T())};f()}
+ raf=requestAnimationFrame(step2)}
+function peri(q){const keys=Object.keys(q.map),num=/^\d/.test(keys[0]);
+ show(`<div class="fix"></div><div class="sub2">${q.walk?'Gå rolig – blikket rett fram':'Blikket på punktet i midten'}</div>`);
+ const pos=[[8,12],[92,12],[8,88],[92,88],[6,50],[94,50],[50,10],[50,90]];
+ const f=()=>{const k=pick(keys,P.cs.l);P.cs.l=k;const p=pick(pos);const c=document.createElement('div');c.className='card2';
+  if(num){const bgc=q.clash?COL[pick(CN)]:'var(--ink)';c.style.background=bgc;c.textContent=k;if(q.clash&&bgc===COL.gul)c.style.color='#14161c'}
+  else{c.style.background=COL[k]||'var(--ink)'}
+  c.style.left=p[0]+'%';c.style.top=p[1]+'%';stage.appendChild(c);TM.push(setTimeout(()=>c.remove(),(q.ms||900)/T()));later(f,ivms(q.iv,[2.2,3.6]))};
+ later(f,1500)}
+function breath(){show('<div><div class="breath" id="br"></div><div class="a" id="bt">Pust inn</div></div>');let inn=true;
+ const f=()=>{const b=$('br'),t=$('bt');if(!b)return;b.style.transitionDuration=(inn?4:6)+'s';b.style.transform=inn?'scale(1.5)':'scale(.8)';t.textContent=inn?'Pust inn – magen ut':'Pust ut – magen inn';const d=inn?4000:6000;inn=!inn;later(f,d)};requestAnimationFrame(f)}
+function prob(d){const r=ri;let a,b,o;
+ if(d===1){a=r(1,10);b=r(1,10);o=Math.random()<.6?'+':'−';if(o==='−'&&b>a)[a,b]=[b,a]}
+ else{o=pick(['+','−','×']);if(o==='×'){a=r(2,9);b=r(2,6)}else{a=r(8,30);b=r(3,15);if(o==='−'&&b>a)[a,b]=[b,a]}}
+ const v=o==='+'?a+b:o==='−'?a-b:a*b;return [`${a} ${o} ${b}`,v]}
+
+/* ---------- hendelser ---------- */
+function tab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));scrollTo({top:0})}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.tab)tab(d.tab);
+ else if(d.w){S.week=+d.w;save();render();tab('okt')}
+ else if(d.len){S.set.len=+d.len;save();render()}
+ else if(d.cyc){S.cyc=+d.cyc;if(S.week>nW())S.week=nW();save();render()}
+ else if(d.f){filt=d.f;renderLib()}
+ else if(d.p)pdetail(d.p);
+ else if(d.e)detail(d.e);
+ else if(d.free){$('dlg').close();open('one',S.week,[{k:'h',id:'FREE',nr:d.free,lv:1,dur:600}])}
+
+ else if(d.tone){playKey(d.tone,+d.close)}
+ else if(d.pan){playPan(d.pan)}
+ else if(d.try){$('dlg').close();open('one',S.week,[{k:'h',id:d.try,sub:EM[d.try].sub[0]||'',lv:+d.lv,dur:300}])}
+});
+$('mgo').onclick=()=>{const st=build(S.week,+S.set.len);open('main',S.week,st);P.len=+S.set.len};
+$('wp').onclick=()=>{if(S.week>1){S.week--;save();render()}};
+$('wnx').onclick=()=>{if(S.week<nW()){S.week++;save();render()}};
+$('go').onclick=go;$('pread').onclick=()=>{clearCd();read()};$('pup').onclick=()=>{clearCd();chLv(1)};$('pdn').onclick=()=>{clearCd();chLv(-1)};
+$('pnext').onclick=()=>{if(P.over)return;clearCd();setRun(false);stopCues();hush();record();next()};
+$('px').onclick=()=>{if(P&&!P.over&&P.kind==='main'&&(P.res.length||isEx(step())&&P.left<step().dur)){finish()}else close()};
+for(const k of ['voice','tempo','auto','hint'])$('s-'+k).onchange=e=>{const v=e.target.value;S.set[k]=k==='voice'?v:+v;save();render()};
+$('reset').onclick=()=>{$('dlgin').innerHTML=`<h2>Nullstille?</h2><p>Loggen og fremdriften slettes, og du starter på uke 1.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="rsy" class="pri">Ja, nullstill</button><button id="rsn">Avbryt</button></div>`;$('dlg').showModal();
+ $('rsy').onclick=()=>{const set=S.set;S=JSON.parse(JSON.stringify(DEF));S.set=set;save();render();$('dlg').close()};$('rsn').onclick=()=>$('dlg').close()};
+document.addEventListener('keydown',e=>{if(!P||P.over)return;if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();go()}});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+function pdetail(nr){const e=PN[nr],ps=progs(nr);
+ $('dlgin').innerHTML=`<p class="note">${e.nr} · ${BASIS[e.level]} · permen s. ${e.page}</p><h2>${esc(e.name)}</h2><p>${permTag(nr)}</p>${permBlock(nr,true)}
+ ${ps.length?`<h3 style="margin:16px 0 8px">Egentrening med appen</h3>${ps.map(p=>`<button data-e="${p.id}" style="margin:0 6px 6px 0">${esc(p.n)} · ${p.v.length} varianter</button>`).join('')}`:''}
+ <h3 style="margin:16px 0 8px">Fri annonsør</h3><p class="note">Velg signaltype selv og legg på regelen fra permen (partall/oddetall, vokal/konsonant, prioritet …).</p>
+ <button data-free="${nr}" class="pri">Kjør med annonsør i 10 min</button> <button id="dc">Lukk</button>`;if(!$('dlg').open)$('dlg').showModal();$('dlg').querySelector('.in').scrollTop=0;$('dc').onclick=()=>$('dlg').close()}
+function detail(id){const e=EM[id];
+ $('dlgin').innerHTML=`<p class="note">${e.id==='INTRO'?'Oppstart':e.id} · ${BASIS[e.b]} · permen s. ${e.page}</p><h2>${esc(e.n)}</h2><p>${exTags(e)}${e.patch?'<span class="tag V">Øyefokusering</span>':''}</p><p>${esc(e.d)}</p><p class="note">Utstyr: ${esc(e.eq)}</p>${e.lydnote?`<p class="note">${esc(e.lydnote)}</p>`:''}
+ ${PN[baseNr(id)]?permBlock(baseNr(id)):''}
+ <h3 style="margin:14px 0 6px">Appens varianter for egentrening</h3>
+ <ol>${e.v.map((v,i)=>`<li><b>Variant ${i+1}.</b> ${esc(v.t)}${legend(v.q)}<button data-try="${id}" data-lv="${i+1}" style="margin-top:6px">Prøv variant ${i+1} i 5 min</button></li>`).join('')}</ol>
+ <button id="dc">Lukk</button>`;if(!$('dlg').open)$('dlg').showModal();$('dlg').querySelector('.in').scrollTop=0;$('dc').onclick=()=>$('dlg').close()}
+
+/* ---------- hot reload, eksport, synk ---------- */
+const hot=window.claude?.hot;
+if(hot)hot.snapshot(()=>P&&!P.over?{p:{kind:P.kind,week:P.week,len:P.len,steps:P.steps,i:P.i,left:P.left,res:P.res}}:{});
+const boot=d=>{render();if(d?.p){P=Object.assign(d.p,{run:false});$('pl').classList.add('on');document.body.style.overflow='hidden';showStep();P.left=d.p.left;clock()}};
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+addEventListener('claude:export',e=>e.detail.setRows('#lib',EX.flatMap(x=>x.v.map((v,i)=>({Nr:x.id,Øvelse:x.n,Basiskompleks:BASIS[x.b],Subkompleks:x.sub.map(s=>SUB[s]).join(', '),Side:String(x.page),Utstyr:x.eq,Variant:String(i+1),Instruksjon:v.t})))));
+(async()=>{try{const u=await window.claude?.use?.('user');const d=await window.claude?.use?.('db');if(!u||!d)return;const id=await u.id();if(!id)return;
+ docRef=d.doc('data/users/'+id+'/state/main');
+ const sn=await docRef.get();
+ if(sn.exists){const r=sn.data();if((r.t||0)>(S.t||0)){S=merge(JSON.parse(JSON.stringify(r)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(!P)render()}
+  else if((S.t||0)>(r.t||0))docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{})}
+ else if(!sn.metadata?.fromCache&&S.t)docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{});
+ $('sync').textContent='Fremgangen lagres på kontoen din og følger deg mellom enheter.'}catch(e){}})();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>

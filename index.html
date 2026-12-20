@@ -442,7 +442,7 @@ function renderLib(){
 /* ---------- lyd ---------- */
 let tts=null,ac=null;
 window.claude?.use?.('tts')?.then(t=>{tts=t}).catch(()=>{});
-const noVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^(nb|no|nn)\b/i.test(v.lang.replace('_','-')))}catch(e){return []}};
+const noVoices=()=>{try{const seen=new Set();return speechSynthesis.getVoices().filter(v=>/^(nb|no|nn)\b/i.test(v.lang.replace('_','-'))).filter(v=>{const k=(v.voiceURI||v.name)+'|'+v.name;if(seen.has(k))return false;seen.add(k);return true})}catch(e){return []}};
 const vId=v=>v.voiceURI||v.name;
 const vQ=v=>{const t=(v.voiceURI||'')+' '+v.name;return /premium/i.test(t)?2:/enhanced|forbedret|améliorée|neural|natural|siri/i.test(t)?1:0};
 const vScore=v=>vQ(v)*10+(v.localService?1:0);
@@ -451,7 +451,7 @@ const nbVoice=()=>{const L=noVoices();if(!L.length)return null;return L.find(v=>
 function fillVoices(){const el=$('s-vname');if(!el)return;const L=noVoices();
  const best=L.slice().sort((a,b)=>vScore(b)-vScore(a))[0];
  el.innerHTML=`<option value="">Beste tilgjengelige${best?' – '+esc(vLabel(best)):''}</option>`+L.slice().sort((a,b)=>vScore(b)-vScore(a)).map(v=>`<option value="${esc(vId(v))}"${vId(v)===S.set.vname?' selected':''}>${esc(vLabel(v))}</option>`).join('');
- const n=$('vnote');if(n)n.textContent=L.length?(L.some(v=>vQ(v)>0)?'':'Tips: På iPhone kan du laste ned en bedre norsk stemme under Innstillinger → Tilgjengelighet → Opplest innhold → Stemmer → Norsk (velg en «forbedret» eller «premium»). Velg den her etterpå.'):'Fant ingen norsk stemme i nettleseren.'}
+ const n=$('vnote');if(n)n.textContent=L.length?(L.some(v=>vQ(v)>0)?'':'Safari på iPhone gir nettsider bare den enkle utgaven av de norske stemmene, selv om du har lastet ned en forbedret stemme.'):'Fant ingen norsk stemme i nettleseren.'}
 try{speechSynthesis.onvoiceschanged=()=>fillVoices()}catch(e){}
 const clean=t=>String(t).replace(/[●■▲◆★✚]/g,'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[↑↓←→↖↗↙↘]/g,'')
  .replace(/\bf\.eks\./gi,'for eksempel').replace(/\bosv\./gi,'og så videre').replace(/\bca\./gi,'cirka').replace(/\bs\. (\d)/g,'side $1')

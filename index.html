@@ -277,10 +277,14 @@ body,#pl{padding-bottom:env(safe-area-inset-bottom,0px)}
  <h2 style="margin-top:32px">Innstillinger</h2>
  <div class="set">
   <label>Stemme<select id="s-voice"><option value="auto">Automatisk</option><option value="browser">Nettleserens norske stemme</option><option value="claude">Claude-stemme</option><option value="off">Av</option></select></label>
+  <label>Norsk stemme<select id="s-vname"><option value="">Beste tilgjengelige</option></select></label>
+  <label>Taletempo<select id="s-rate"><option value="0.8">Rolig</option><option value="0.9">Litt rolig</option><option value="1">Normal</option><option value="1.1">Rask</option></select></label>
+  <label>&nbsp;<button id="vtest" type="button">Test stemmen</button></label>
   <label>Signaltempo<select id="s-tempo"><option value="0.8">Rolig</option><option value="1">Normal</option><option value="1.25">Raskt</option></select></label>
   <label>Les opp hver del<select id="s-auto"><option value="1">Ja, og start etter nedtelling</option><option value="2">Ja, men vent på Start</option><option value="0">Nei</option></select></label>
   <label>Vis hjelpetekst under signalet<select id="s-hint"><option value="1">Ja</option><option value="0">Nei, bare signalet</option></select></label>
  </div>
+ <p class="note" id="vnote" style="margin-top:14px"></p>
  <p class="note" id="sync" style="margin-top:14px">Fremgangen lagres i denne nettleseren.</p>
  <button id="reset" style="margin-top:6px">Nullstill fremgang</button>
 </div></div></section>
@@ -349,7 +353,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 /* ---------- state ---------- */
 const KEY='hjernetrening-v1';
-const DEF={week:1,cyc:12,lk:[],set:{voice:'auto',len:60,tempo:1,auto:1,hint:1,ann:{kind:'col',n:'4',iv:'3',via:'both'}},t:0};
+const DEF={week:1,cyc:12,lk:[],set:{voice:'auto',vname:'',rate:0.9,len:60,tempo:1,auto:1,hint:1,ann:{kind:'col',n:'4',iv:'3',via:'both'}},t:0};
 let S=JSON.parse(JSON.stringify(DEF));
 const merge=r=>{const o=Object.assign(JSON.parse(JSON.stringify(DEF)),r);o.set=Object.assign({},DEF.set,r.set);if(!Array.isArray(o.lk))o.lk=[];if(![6,8,12].includes(+o.cyc))o.cyc=12;if(![10,30,45,60].includes(+o.set.len))o.set.len=60;if(o.set.auto===undefined)o.set.auto=1;o.set.ann=Object.assign({},DEF.set.ann,r.set?.ann);return o};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=merge(r)}catch(e){}
@@ -420,7 +424,7 @@ function render(){
  $('cal').innerHTML=plan().map((x,i)=>{const n=i+1,ok=weekDone(n).length;return `<button data-w="${n}" class="${n===w?'cur':''} ${ok?'ok':''}" style="border-top-color:var(--p${x[1]})" aria-label="Uke ${n}${ok?', gjennomført':''}"><b>Uke ${n}</b><span>${BASIS[x[0]]}</span><span>${PERCN[x[1]]}</span>${ok?`<span class="okm">✓ ${ok}×</span>`:''}</button>`}).join('');
  $('ptab').innerHTML=`<tr><th>Uke</th><th>Basiskompleks</th><th>Oppfatning</th><th>Tyngdepunkt</th><th>Hovedøvelser (60 min)</th></tr>`+plan().map((x,i)=>`<tr><td><b>${i+1}</b></td><td>${BASIS[x[0]]}</td><td>${PERCN[x[1]]}</td><td>${x[2]?SUB[x[2]]:x[3].map(y=>SUB[y.split(':')[1]]).join(' · ')}</td><td>${x[3].map(y=>{const id=y.split(':')[0];return `${id} ${esc(EM[id].n)}`}).join('<br>')}</td></tr>`).join('');
  renderLib();renderLog();
- for(const k of ['voice','tempo','auto','hint'])$('s-'+k).value=String(S.set[k]);
+ for(const k of ['voice','tempo','auto','hint','rate'])$('s-'+k).value=String(S.set[k]);fillVoices();
 }
 let filt='alle';
 function best(){const b={};for(const l of S.lk)for(const x of l.ex||[])if(EM[x.id])b[x.id]=Math.max(b[x.id]||0,x.lv);return b}
@@ -438,13 +442,30 @@ function renderLib(){
 /* ---------- lyd ---------- */
 let tts=null,ac=null;
 window.claude?.use?.('tts')?.then(t=>{tts=t}).catch(()=>{});
-const nbVoice=()=>{try{return speechSynthesis.getVoices().find(v=>/^(nb|no|nn)\b/i.test(v.lang.replace('_','-')))}catch(e){return null}};
-try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
-function say(text,cue){const m=S.set.voice;if(m==='off')return;
+const noVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^(nb|no|nn)\b/i.test(v.lang.replace('_','-')))}catch(e){return []}};
+const vScore=v=>(/premium|enhanced|forbedret|neural|natural|siri|google/i.test(v.name)?10:0)+(v.localService?1:0);
+const nbVoice=()=>{const L=noVoices();if(!L.length)return null;return L.find(v=>v.name===S.set.vname)||L.slice().sort((a,b)=>vScore(b)-vScore(a))[0]};
+function fillVoices(){const el=$('s-vname');if(!el)return;const L=noVoices();
+ el.innerHTML=`<option value="">Beste tilgjengelige${L.length?' ('+esc(nbVoice()?.name||'')+')':''}</option>`+L.map(v=>`<option value="${esc(v.name)}"${v.name===S.set.vname?' selected':''}>${esc(v.name)}</option>`).join('');
+ const n=$('vnote');if(n)n.textContent=L.length?(L.some(v=>vScore(v)>=10)?'':'Tips: På iPhone kan du laste ned en bedre norsk stemme under Innstillinger → Tilgjengelighet → Opplest innhold → Stemmer → Norsk (velg en «forbedret» eller «premium»). Velg den her etterpå.'):'Fant ingen norsk stemme i nettleseren.'}
+try{speechSynthesis.onvoiceschanged=()=>fillVoices()}catch(e){}
+const clean=t=>String(t).replace(/[●■▲◆★✚]/g,'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/[↑↓←→↖↗↙↘]/g,'')
+ .replace(/\bf\.eks\./gi,'for eksempel').replace(/\bosv\./gi,'og så videre').replace(/\bca\./gi,'cirka').replace(/\bs\. (\d)/g,'side $1')
+ .replace(/(\d+)\s*°/g,'$1 grader').replace(/(\d+)\s*%/g,'$1 prosent').replace(/\s*\+\s*/g,' og ').replace(/\s+[–—-]\s+/g,', ').replace(/(\w)–(\w)/g,'$1 til $2')
+ .replace(/\//g,' eller ').replace(/[«»"]/g,'').replace(/\s*\(([^)]*)\)/g,', $1,').replace(/,\s*([.,])/g,'$1').replace(/\s{2,}/g,' ').trim();
+const sentences=t=>clean(t).split(/(?<=[.!?:])\s+(?=[A-ZÆØÅ0-9])/).filter(Boolean);
+let sp=0;
+function speak(segs,cue){const id=++sp;const m=S.set.voice;if(m==='off')return Promise.resolve();
+ const list=segs.flatMap(([t,p])=>{const ss=sentences(t);return ss.map((x,i)=>[x,i===ss.length-1?p:280])});
  const useClaude=m==='claude'?!!tts:m==='auto'?(!nbVoice()&&!!tts):false;
- if(useClaude){try{tts.stop?.()}catch(e){}tts.speak(text,{language:'nb'}).catch(e=>{if(/lang|invalid|arg/i.test(e?.code||''))tts.speak(text).catch(()=>{})});return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='nb-NO';const v=nbVoice();if(v)u.voice=v;u.rate=cue?1.1:.98;speechSynthesis.speak(u)}catch(e){}}
-function hush(){try{speechSynthesis.cancel()}catch(e){}try{tts?.stop?.()}catch(e){}}
+ if(useClaude){try{tts.stop?.()}catch(e){}const txt=list.map(x=>x[0]).join(' ');return tts.speak(txt,{language:'nb'}).catch(e=>{if(/lang|invalid|arg/i.test(e?.code||''))return tts.speak(txt).catch(()=>{})})}
+ try{speechSynthesis.cancel()}catch(e){}
+ return new Promise(res=>{let i=0;const nx=()=>{if(id!==sp||i>=list.length){res();return}const [t,p]=list[i++];
+  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(g);setTimeout(nx,p)};
+  const g=setTimeout(fin,1500+t.length*110/(+S.set.rate||1));
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='nb-NO';const v=nbVoice();if(v)u.voice=v;u.rate=cue?Math.max(1,+S.set.rate):(+S.set.rate||.9);u.pitch=1;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}};nx()})}
+function say(text,cue){return speak([[text,0]],cue)}
+function hush(){sp++;try{speechSynthesis.cancel()}catch(e){}try{tts?.stop?.()}catch(e){}}
 const actx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
 function tone(f=880,ms=70,vol=.15,pan=0,at=0){try{const c=actx(),t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.setValueAtTime(vol,t+ms/1000-.03>t+.012?t+ms/1000-.03:t+.013);g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
@@ -524,23 +545,29 @@ function timeUp(){setRun(false);stopCues();record();tone(1046,200,.2);tone(1318,
  if(P.i>=P.steps.length-1){say('Tid. Økta er ferdig.');finish();return}
  say('Tid.');setTimeout(()=>{if(P&&!P.over&&!P.run){next()}},1200)}
 function next(){if(P.i>=P.steps.length-1){finish();return}P.i++;P.left=step().dur;showStep();autoRead()}
-function readText(){const s=step();
- if(s.id==='FREE'){const e=PN[s.nr];return `${e.name}. ${details[e.nr]?.setup||''} Annonsøren gir ${ANNK[S.set.ann.kind].toLowerCase()}.`}
- if(s.k==='opp'||s.k==='ned'){const u=WU[s.id];return `${KIND[s.k]}. ${u.n}. ${u.t} ${u.eyes&&visualWeek()?'Øynene: '+u.eyes:''}`}
- if(s.k==='lek')return 'Avslapping. '+LEK[s.id];
- const e=EM[s.id],v=e.v[s.lv-1],q=v.q;let t=`${s.k==='rep'?'Repetisjon. ':''}${e.n}. ${s.lv===1?e.d+' ':''}Variant ${s.lv}. ${v.t}`;
- const m=q?.map||q?.ann?.map;
- if(q&&(q.type==='tone'||q.tone))t+=' '+Object.entries(q.map).map(([k,x])=>`${tLabel(k)}: ${x}.`).join(' ');
- else if(q&&(q.type==='pan'||q.pan)&&q.map)t+=' '+Object.entries(q.map).map(([k,x])=>`${EL[k]}: ${x}.`).join(' ');
- else if(m&&!['nums10','alpha'].includes(q.set||q.ann?.set))t+=' '+Object.entries(m).map(([k,x])=>`${tokTxt(q,k).replace(/[↑↓←→↖↗↙↘]/g,'').trim()}: ${x}.`).join(' ');
- return t.replace(/[●■▲◆★✚]/g,'').replace(/\p{Extended_Pictographic}\uFE0F?/gu,'').replace(/→/g,'til').replace(/–/g,' ').replace(/«|»/g,'')}
-function read(){say(readText())}
-function autoRead(){const a=+S.set.auto;if(!a)return;setTimeout(()=>{if(!P||P.over)return;read();if(a===1){const s=step(),n=Math.min(30,Math.max(isEx(s)?12:6,Math.round(readText().length/14)));countdown(n)}},350)}
+const endDot=t=>/[.!?:]$/.test(String(t).trim())?String(t).trim():String(t).trim()+'.';
+function readSegs(onlyVar){const s=step(),S2=[];const add=(t,p)=>{if(t&&String(t).trim())S2.push([endDot(t),p])};
+ if(s.id==='FREE'){const e=PN[s.nr];add(e.name,600);add(details[e.nr]?.setup,600);add(`Annonsøren gir ${ANNK[S.set.ann.kind].toLowerCase()}`,0);return S2}
+ if(s.k==='opp'||s.k==='ned'){const u=WU[s.id];add(KIND[s.k],400);add(u.n,600);add(u.t,500);if(u.eyes&&visualWeek())add('Øynene: '+u.eyes,0);return S2}
+ if(s.k==='lek'){add('Avslapping',500);add(LEK[s.id].replace(':','.'),0);return S2}
+ const e=EM[s.id],v=e.v[s.lv-1],q=v.q;
+ if(!onlyVar){if(s.k==='rep')add('Repetisjon',400);add(e.n,650);if(s.lv===1)add(e.d,700)}
+ add(`Variant ${s.lv}`,350);add(v.t,750);
+ const m=q?.map||q?.ann?.map;let rows=[];
+ if(q&&(q.type==='tone'||q.tone))rows=Object.entries(q.map).map(([k,x])=>`${tLabel(k)}: ${x}`);
+ else if(q&&(q.type==='pan'||q.pan)&&q.map)rows=Object.entries(q.map).map(([k,x])=>`${EL[k]}: ${x}`);
+ else if(m&&!['nums10','alpha'].includes(q.set||q.ann?.set))rows=Object.entries(m).map(([k,x])=>`${tokTxt(q,k)}: ${x}`);
+ if(rows.length){add('Her er kodene',400);rows.forEach((r,i)=>add(r,i===rows.length-1?0:450))}
+ return S2}
+const readText=()=>readSegs().map(x=>x[0]).join(' ');
+function read(onlyVar){return speak(readSegs(onlyVar))}
+function autoRead(){const a=+S.set.auto;if(!a)return;const at=P.i;setTimeout(()=>{if(!P||P.over)return;const w=$('cdw');if(w)w.innerHTML='<p class="cd">Lytt …</p>';
+ read().then(()=>{if(!P||P.over||P.run||P.i!==at)return;if(a===1)countdown(isEx(step())?5:3);else clearCd()})},350)}
 function countdown(n){clearCd();let left=n;const f=()=>{const w=$('cdw');if(!P||P.run||P.over)return;if(w)w.innerHTML=`<p class="cd">Starter om ${left} s</p>`;if(left<=0){go();return}left--;cd=setTimeout(f,1000)};f()}
 function clearCd(){clearTimeout(cd);cd=0;const w=$('cdw');if(w)w.innerHTML=''}
 function chLv(d){const s=step(),n=EM[s.id].v.length,nv=s.lv+d;if(nv<1||nv>n)return;const was=P.run;s.lv=nv;record();
  const left=P.left;showStep();P.left=left;clock();$('go').textContent=P.left<s.dur?'Fortsett':'Start';
- if(+S.set.auto)read();if(was){setTimeout(()=>{if(P&&!P.run&&!P.over){setRun(true);runCues()}},Math.min(9000,1500+readText().length*45))}}
+ const at=P.i;const pr=+S.set.auto?read(true):Promise.resolve();if(was)pr.then(()=>setTimeout(()=>{if(P&&!P.run&&!P.over&&P.i===at){setRun(true);runCues()}},600))}
 function finish(){if(P.over)return;record();const log={d:today(),ts:Date.now(),cyc:S.cyc,week:P.week,len:P.len||+S.set.len,kind:P.kind,ex:P.res.map(({k,id,lv})=>({k,id,lv}))};
  if(P.kind==='main'&&P.res.length){S.lk.push(log);S.lk=S.lk.slice(-200);save()}
  const w=P.week,kind=P.kind;stopCues();setRun(false);P.over=1;
@@ -712,7 +739,8 @@ $('px').onclick=()=>{if(!P||P.over){close();return}
  $('dlgin').innerHTML=`<h2>Avslutte økta?</h2><p>${P.kind==='main'?'Det du har gjort så langt, blir lagret.':'Prøveøkta lagres ikke.'}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="cxk" class="pri">Fortsett økta</button><button id="cxy">Avslutt</button></div>`;$('dlg').showModal();
  $('cxk').onclick=()=>{$('dlg').close();if(was){setRun(true);runCues()}else idle()};
  $('cxy').onclick=()=>{$('dlg').close();if(P.kind==='main')finish();else close()}};
-for(const k of ['voice','tempo','auto','hint'])$('s-'+k).onchange=e=>{const v=e.target.value;S.set[k]=k==='voice'?v:+v;save();render()};
+for(const k of ['voice','tempo','auto','hint','rate','vname'])$('s-'+k).onchange=e=>{const v=e.target.value;S.set[k]=k==='voice'||k==='vname'?v:+v;save();render()};
+$('vtest').onclick=()=>speak([['Hei! Dette er stemmen som leser opp øktene.',500],['Stå vendt mot skjermen.',400],['Kodene er: ett, høyre arm opp.',350],['To, venstre arm fram.',0]]);
 $('reset').onclick=()=>{$('dlgin').innerHTML=`<h2>Nullstille?</h2><p>Loggen og fremdriften slettes, og du starter på uke 1.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="rsy" class="pri">Ja, nullstill</button><button id="rsn">Avbryt</button></div>`;$('dlg').showModal();
  $('rsy').onclick=()=>{const set=S.set;S=JSON.parse(JSON.stringify(DEF));S.set=set;save();render();$('dlg').close()};$('rsn').onclick=()=>$('dlg').close()};
 document.addEventListener('keydown',e=>{if(!P||P.over)return;if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();go()}});

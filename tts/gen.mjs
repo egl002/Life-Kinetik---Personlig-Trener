@@ -17,11 +17,11 @@ async function voices() {
 async function synth(text, voice, rate = 1) {
   const body = { input: { text }, voice: { languageCode: 'nb-NO', name: voice }, audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 24000 } };
   if (rate !== 1) body.audioConfig.speakingRate = rate;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 8; i++) {
     const r = await fetch(`${API}/text:synthesize`, { method: 'POST', headers: H, body: JSON.stringify(body) });
     if (r.ok) return Buffer.from((await r.json()).audioContent, 'base64');
     const t = await r.text();
-    if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, 2000 * (i + 1))); continue; }
+    if (r.status === 429 || r.status >= 500) { await new Promise(s => setTimeout(s, 3000 * (i + 1))); continue; }
     throw new Error(`synth ${voice} ${r.status} ${t}`);
   }
   throw new Error('for mange forsøk');
@@ -38,12 +38,13 @@ if (cfg.mode === 'samples') {
 } else if (cfg.mode === 'build') {
   const lines = JSON.parse(fs.readFileSync('tts/lines.json', 'utf8'));
   fs.mkdirSync('audio', { recursive: true });
-  let made = 0;
-  for (const t of lines) {
-    const f = `audio/${fnv(t)}.mp3`;
-    if (fs.existsSync(f)) continue;
-    fs.writeFileSync(f, await synth(t, cfg.voice, cfg.rate || 1)); made++;
-  }
-  fs.writeFileSync('audio/index.json', JSON.stringify({ voice: cfg.voice, n: lines.length, h: lines.map(fnv).sort() }));
-  console.log('laget', made, 'av', lines.length);
+  const todo = lines.filter(t => !fs.existsSync(`audio/${fnv(t)}.mp3`));
+  let made = 0, fail = 0, i = 0;
+  const worker = async () => { while (i < todo.length) { const t = todo[i++];
+    try { fs.writeFileSync(`audio/${fnv(t)}.mp3`, await synth(t, cfg.voice, cfg.rate || 1)); if (++made % 200 === 0) console.log('laget', made); }
+    catch (e) { fail++; console.log('feil:', JSON.stringify(t), e.message.slice(0, 200)); } } };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  const have = lines.map(fnv).filter(h => fs.existsSync(`audio/${h}.mp3`));
+  fs.writeFileSync('audio/index.json', JSON.stringify({ voice: cfg.voice, n: have.length, h: [...new Set(have)].sort() }));
+  console.log('ferdig: laget', made, 'feil', fail, 'totalt', have.length, 'av', lines.length);
 }

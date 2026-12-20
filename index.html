@@ -276,7 +276,7 @@ body,#pl{padding-bottom:env(safe-area-inset-bottom,0px)}
  </div>
  <h2 style="margin-top:32px">Innstillinger</h2>
  <div class="set">
-  <label>Stemme<select id="s-voice"><option value="auto">Automatisk</option><option value="browser">Nettleserens norske stemme</option><option value="claude">Claude-stemme</option><option value="off">Av</option></select></label>
+  <label>Stemme<select id="s-voice"><option value="auto">Innlest stemme (Callirrhoe)</option><option value="browser">Telefonens norske stemme</option><option value="claude">Claude-stemme</option><option value="off">Av</option></select></label>
   <label>Norsk stemme<select id="s-vname"><option value="">Beste tilgjengelige</option></select></label>
   <label>Taletempo<select id="s-rate"><option value="0.8">Rolig</option><option value="0.9">Litt rolig</option><option value="1">Normal</option><option value="1.1">Rask</option></select></label>
   <label>&nbsp;<button id="vtest" type="button">Test stemmen</button></label>
@@ -459,17 +459,42 @@ const clean=t=>String(t).replace(/[●■▲◆★✚]/g,'').replace(/\p{Extende
  .replace(/\//g,' eller ').replace(/[«»"]/g,'').replace(/\s*\(([^)]*)\)/g,', $1,').replace(/,\s*([.,])/g,'$1').replace(/\s{2,}/g,' ').trim();
 const sentences=t=>clean(t).split(/(?<=[.!?:])\s+(?=[A-ZÆØÅ0-9])/).filter(Boolean);
 let sp=0;
+/* innlest tale (Google Callirrhoe): audio/<fnv>.mp3, liste i audio/index.json */
+const fnv=t=>{let h=0x811c9dc5;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const nk=t=>String(t).normalize('NFC').trim();
+let AUD=null;const AURL=new Map();
+fetch('audio/index.json').then(r=>r.ok?r.json():null).then(j=>{if(j)AUD=new Set(j.h)}).catch(()=>{});
+const hasClip=t=>!!AUD&&AUD.has(fnv(nk(t)));
+const clipParts=t=>{if(hasClip(t))return [nk(t)];const ps=nk(t).replace(/[.!?:]$/,'').split(/,\s*/).filter(Boolean);return ps.length>1&&ps.every(hasClip)?ps:null};
+function clipSrc(t){const h=fnv(nk(t));if(AURL.has(h))return AURL.get(h);const u='audio/'+h+'.mp3';
+ const pr=fetch(u).then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b)).catch(()=>{AURL.delete(h);return u});AURL.set(h,pr);return pr}
+function preload(segs){if(!AUD||S.set.voice==='browser'||S.set.voice==='claude')return;segs.forEach(([t])=>sentences(t).forEach(x=>(clipParts(x)||[]).forEach(clipSrc)))}
+const au=new Audio();au.preload='auto';try{au.preservesPitch=true;au.webkitPreservesPitch=true}catch(e){}
+let auOk=false;const unlockAu=()=>{if(auOk)return;auOk=true;try{au.src='audio/stille.mp3';au.play().then(()=>au.pause()).catch(()=>{})}catch(e){}};
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,unlockAu,{capture:true,passive:true}));
+function playClip(t,rate,id){return new Promise(res=>{Promise.resolve(clipSrc(t)).then(src=>{if(id!==sp){res(false);return}
+ let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(g);au.onended=au.onerror=null;res(ok)};
+ const g=setTimeout(()=>fin(true),15000);au.onended=()=>fin(true);au.onerror=()=>fin(false);
+ au.src=src;au.playbackRate=rate;au.play().catch(()=>fin(false))})})}
+function devSay(t,cue,id){return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(g);res()};
+ const g=setTimeout(fin,1500+t.length*110/(+S.set.rate||1));
+ try{const u=new SpeechSynthesisUtterance(t);u.lang='nb-NO';const v=nbVoice();if(v)u.voice=v;u.rate=cue?Math.max(1,+S.set.rate):(+S.set.rate||.9);u.pitch=1;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}})}
 function speak(segs,cue){const id=++sp;const m=S.set.voice;if(m==='off')return Promise.resolve();
  const list=segs.flatMap(([t,p])=>{const ss=sentences(t);return ss.map((x,i)=>[x,i===ss.length-1?p:280])});
- const useClaude=m==='claude'?!!tts:m==='auto'?(!nbVoice()&&!!tts):false;
- if(useClaude){try{tts.stop?.()}catch(e){}const txt=list.map(x=>x[0]).join(' ');return tts.speak(txt,{language:'nb'}).catch(e=>{if(/lang|invalid|arg/i.test(e?.code||''))return tts.speak(txt).catch(()=>{})})}
+ const rec=(m==='auto'||m==='rec')&&!!AUD;
+ try{au.pause()}catch(e){}
+ if(!rec){const useClaude=m==='claude'?!!tts:m==='auto'?(!nbVoice()&&!!tts):false;
+  if(useClaude){try{tts.stop?.()}catch(e){}const txt=list.map(x=>x[0]).join(' ');return tts.speak(txt,{language:'nb'}).catch(e=>{if(/lang|invalid|arg/i.test(e?.code||''))return tts.speak(txt).catch(()=>{})})}}
  try{speechSynthesis.cancel()}catch(e){}
- return new Promise(res=>{let i=0;const nx=()=>{if(id!==sp||i>=list.length){res();return}const [t,p]=list[i++];
-  let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(g);setTimeout(nx,p)};
-  const g=setTimeout(fin,1500+t.length*110/(+S.set.rate||1));
-  try{const u=new SpeechSynthesisUtterance(t);u.lang='nb-NO';const v=nbVoice();if(v)u.voice=v;u.rate=cue?Math.max(1,+S.set.rate):(+S.set.rate||.9);u.pitch=1;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}};nx()})}
+ const base=Math.min(1.5,Math.max(.6,(+S.set.rate||.9)/.9)),rate=cue?Math.max(1,base):base;
+ list.forEach(([t])=>rec&&(clipParts(t)||[]).forEach(clipSrc));
+ return new Promise(res=>{let i=0;const nx=async()=>{if(id!==sp||i>=list.length){res();return}const [t,p]=list[i++];
+  const parts=rec?clipParts(t):null;let ok=false;
+  if(parts){ok=true;for(let j=0;j<parts.length;j++){if(id!==sp)break;if(!await playClip(parts[j],rate,id)){ok=false;break}if(j<parts.length-1)await new Promise(r=>setTimeout(r,60))}}
+  if(!ok&&id===sp)await devSay(t,cue,id);
+  if(id===sp)setTimeout(nx,p);else res()};nx()})}
 function say(text,cue){return speak([[text,0]],cue)}
-function hush(){sp++;try{speechSynthesis.cancel()}catch(e){}try{tts?.stop?.()}catch(e){}}
+function hush(){sp++;try{au.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{tts?.stop?.()}catch(e){}}
 const actx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
 function tone(f=880,ms=70,vol=.15,pan=0,at=0){try{const c=actx(),t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.setValueAtTime(vol,t+ms/1000-.03>t+.012?t+ms/1000-.03:t+.013);g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);
@@ -492,7 +517,7 @@ const isEx=s=>(s.k==='h'||s.k==='rep')&&s.id!=='FREE';
 const cue=()=>{const s=step();if(s.id==='FREE')return Object.assign({type:'free'},S.set.ann);return isEx(s)?EM[s.id].v[s.lv-1].q:null};
 const KN={main:'Økt',one:'Prøv øvelse'};
 function open(kind,w,steps){P={kind,week:w,steps,i:0,left:steps[0].dur,run:false,res:[]};$('pl').classList.add('on');document.body.style.overflow='hidden';try{actx()}catch(e){}showStep();autoRead()}
-function showStep(){stopCues();clearCd();const s=step();P.rating=false;P.half=0;P.pw=0;
+function showStep(){stopCues();clearCd();const s=step();P.rating=false;P.half=0;P.pw=0;try{preload(readSegs())}catch(e){}
  {const r=P.steps.length-P.i-1;$('pstep').textContent=`${KIND[s.k]} · ${r?r+(r===1?' del':' deler')+' igjen':'siste del'}`;}$('pname').textContent=stName(s);
  $('pprog').style.width=(P.i/P.steps.length*100)+'%';
  const ex=isEx(s);
@@ -775,6 +800,29 @@ addEventListener('claude:export',e=>e.detail.setRows('#lib',EX.flatMap(x=>x.v.ma
  else if(!sn.metadata?.fromCache&&S.t)docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{});
  $('sync').textContent='Fremgangen lagres på kontoen din og følger deg mellom enheter.'}catch(e){}})();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* liste over alt appen kan si – brukes av tts/collect.mjs for å lage lydfilene */
+window.LK_LINES=()=>{const out=new Set(),add=t=>sentences(t).forEach(x=>{out.add(x);const ps=x.replace(/[.!?:]$/,'').split(/,\s*/);if(ps.length>1)ps.forEach(y=>y&&out.add(y))});
+ const keep=P;const rs=st=>{P={steps:[st],i:0,week:1};readSegs().forEach(x=>add(x[0]))};
+ for(const id in EM){EM[id].v.forEach((v,i)=>rs({k:'h',id,lv:i+1}))}add('Repetisjon.');
+ for(const id in WU){rs({k:'opp',id});rs({k:'ned',id});const u=WU[id];if(u.eyes)add('Øynene: '+u.eyes);if(u.swt)add(u.swt)}
+ for(const id in LEK)rs({k:'lek',id});
+ const kinds=Object.keys(ANNK);for(const e of exercises){kinds.forEach(k=>{S.set.ann.kind=k;rs({k:'h',id:'FREE',nr:e.nr,lv:1})})}S.set.ann.kind='col';
+ ['Tid.','Tid. Økta er ferdig.','Godt jobbet!','Bytt side','Nå','Ta av øyelappen eller brillene, og hvil øynene.','Hei! Dette er stemmen som leser opp øktene.','Stå vendt mot skjermen.','Kodene er: ett, høyre arm opp.','To, venstre arm fram.'].forEach(add);
+ // signalord
+ const qs=[];for(const id in EM)EM[id].v.forEach(v=>{const q=v.q;if(!q)return;qs.push(q);if(q.ann)qs.push(q.ann)});
+ P={steps:[{k:'h',id:Object.keys(EM)[0],lv:1}],i:0,week:1,cs:{}};
+ for(const q of qs){['w','keys','words','extra'].forEach(f=>(q[f]||[]).forEach(add));
+  if(q.set){for(let i=0;i<300;i++){P.cs={};try{add(randTok(q).say)}catch(e){}}
+   try{keysOf(q).forEach(k=>{add(cap(k));if(DIRS[k]){add(COMP[k]);add(CITY[k])}})}catch(e){}}}
+ Object.values(PICS).flat().forEach(p=>add(p[1]));CN.forEach(c=>add(cap(c)));Object.keys(DIR8).forEach(k=>add(cap(k)));['Opp','Ned','Venstre','Høyre'].forEach(add);
+ for(let n=1;n<=20;n++)add(String(n));'ABCDEFGHIJKLMNOPRSTUVY'.split('').forEach(add);[90,180,270,360].forEach(d=>add(d+' grader'));
+ for(let n=1;n<=12;n++){for(let a=0;a<=n;a++)add(`${a} pluss ${n-a}`);for(let b=1;b<=6;b++)add(`${n+b} minus ${b}`)}
+ const ms=(a,o,b)=>add(`${a} ${o} ${b}`);
+ for(let a=1;a<=10;a++)for(let b=1;b<=10;b++){ms(a,'pluss',b);if(a>=b)ms(a,'minus',b)}
+ for(let a=8;a<=30;a++)for(let b=3;b<=15;b++){ms(a,'pluss',b);ms(Math.max(a,b),'minus',Math.min(a,b))}
+ for(let a=2;a<=9;a++)for(let b=2;b<=6;b++)ms(a,'ganger',b);
+ P=keep;return [...out].map(nk).filter(t=>/[\p{L}\p{N}]/u.test(t)).sort()};
 }
 </script>
 </body>

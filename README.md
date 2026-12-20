@@ -31,3 +31,13 @@ Publiseres automatisk til GitHub Pages ved push til `main` (`.github/workflows/p
 ## Opphavsrett
 
 Øvelsestekster og symboler er fra Life Kinetik-trenerkompendiet (© Life Kinetik / Horst Lutz, Life Kinetik Sverige 2022), digitalisert til personlig bruk.
+
+## Innlest tale
+
+Appen leser opp med Google-stemmen **Callirrhoe** (Chirp 3 HD). Lydklippene ligger i `audio/`, ett per setning, med en hash av teksten som filnavn. Tekst som mangler klipp, leses av telefonens egen stemme.
+
+Hvis teksten i appen endres:
+1. Kjør `window.LK_LINES()` i nettleserkonsollen på appen og lagre resultatet i `tts/lines.json`.
+2. Push. Arbeidsflyten **Lag innlest tale** lager bare de nye klippene (nøkkelen ligger i repo-secret `GOOGLE_TTS_KEY`) og publiserer appen på nytt.
+
+Stemmeprøver: `tts/samples/`.

@@ -51,6 +51,7 @@ X('E1', 'Arm- og benmiks', 'E', ['KP'], 7, 'Ingen',
   V('Signalet kommer som regnestykke. Svaret er tallet.', an('num8', { 1: 'Høyre arm opp', 2: 'Venstre arm fram', 3: 'Høyre kne løftes', 4: 'Venstre bein til siden', 5: 'Som 1, speilvendt', 6: 'Som 2, speilvendt', 7: 'Som 3, speilvendt', 8: 'Som 4, speilvendt' }, { calc: 1, iv: [4, 5] })),
   V('Lyd og syn sier ulike tall. Det du ser, gjelder.', an('num4', { 1: 'Høyre arm opp', 2: 'Venstre arm fram', 3: 'Høyre kne løftes', 4: 'Venstre bein til siden' }, { via: 'clash', prio: 'show' })),
   V('Stå på ett bein mellom bevegelsene. Bytt støttebein når du vil.', an('num4', { 1: 'Høyre arm opp', 2: 'Venstre arm fram', 3: 'Høyre kne løftes', 4: 'Venstre bein til siden' }, { via: 'mix' })),
+  V('Bilder (startprogrammet): landdyr = høyre arm opp, vanndyr = venstre arm fram, fugl = høyre kne opp, insekt = venstre bein til siden.', an('pic', { land: 'Høyre arm opp', vann: 'Venstre arm fram', luft: 'Høyre kne opp', insekt: 'Venstre bein til siden' }, { iv: [3, 4.5] })),
   V('Lukk øynene og følg bare lyden.', an('num8', { 1: 'Høyre arm opp', 2: 'Venstre arm fram', 3: 'Høyre kne løftes', 4: 'Venstre bein til siden', 5: 'Som 1, speilvendt', 6: 'Som 2, speilvendt', 7: 'Som 3, speilvendt', 8: 'Som 4, speilvendt' }, { via: 'say' }))
 ]),
 
@@ -304,6 +305,7 @@ X('M19', 'Balldans Solo', 'M', [], 37, '2 baller (eller skjerf)',
   V('Tonerekker.', tn('seq', { LLH: 'Venstre hånd + høyre fot fram', HHL: 'Høyre hånd + venstre fot fram', HLH: 'Venstre hånd + venstre fot bak', LHL: 'Høyre hånd + høyre fot bak' })),
   V('Tall du hører: partall = venstre hånd + høyre fot, oddetall = høyre hånd + venstre fot.', an('nums10', { even: 'Partall: venstre hånd + høyre fot', odd: 'Oddetall: høyre hånd + venstre fot' }, { via: 'say', iv: [3, 4] })),
   V('Bokstaver: vokal = venstre hånd + høyre fot, konsonant = høyre hånd + venstre fot.', an('alpha', { vok: 'Vokal: venstre hånd + høyre fot', kon: 'Konsonant: høyre hånd + venstre fot' }, { via: 'say', iv: [3, 4] })),
+  V('Bilder (permen: «farger eller bilder»): landdyr = venstre hånd + høyre fot, vanndyr = høyre hånd + venstre fot.', an('pic', { land: 'Venstre hånd + høyre fot', vann: 'Høyre hånd + venstre fot' }, { iv: [3, 4] })),
   V('Som før, og si et ord som begynner på bokstaven.', an('alpha', { vok: 'Vokal: venstre hånd + høyre fot', kon: 'Konsonant: høyre hånd + venstre fot' }, { via: 'say', iv: [4, 5] })),
   V('Mindre forskjell mellom tonene.', tn('pitch', { L: 'Venstre hånd + høyre fot fram', H: 'Høyre hånd + venstre fot fram' }, { close: 1 }))
 ]),

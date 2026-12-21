@@ -65,6 +65,7 @@ nav.tabs button[aria-selected=true]{background:linear-gradient(135deg,var(--acc)
 .big{font-size:18px;padding:12px 26px;min-height:52px}
 .lenrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .lenrow button{min-width:64px}
+.lnk{background:none;border:0;padding:0;color:var(--acc2);font:inherit;text-decoration:underline;cursor:pointer}.mpick{margin:-4px 0 14px}.mpick p{margin:0 0 8px;font-size:14px;color:var(--mute)}.mpick .lenrow{margin:0}.mpick button small{display:block;font-size:11px;color:var(--mute);font-weight:400}.mpick button{text-align:start;line-height:1.25}
 .lenrow button[aria-pressed=true]{background:rgba(255,90,31,.16);border-color:var(--acc);color:var(--acc2)}
 .focus{display:grid;gap:10px}
 .focus .row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -210,6 +211,7 @@ body,#pl{padding-bottom:env(safe-area-inset-bottom,0px)}
    <div class="card">
     <div class="head"><div><h3>Ukens økt</h3><span class="note" id="mlen"></span></div><span class="done" id="mdone"></span></div>
     <div class="lenrow" id="lenrow" role="group" aria-label="Øktlengde"></div>
+    <div class="mpick" id="mpick"></div>
     <div class="steps" id="msteps"></div>
     <button class="pri big" id="mgo">Start økta</button>
    </div>
@@ -374,18 +376,24 @@ const NMAIN={60:4,45:3,30:2,10:1};
 const weekDone=w=>S.lk.filter(l=>l.cyc===S.cyc&&l.week===w);
 
 /* ---------- økt ---------- */
-function pickWU(b,p,kind,w,n){
+function pickWU(b,p,kind,w,n,r=0){
  let list=p==='X'?[...new Map(['V','A','S'].flatMap(q=>WT[b][kind][q]).map(x=>[x[0],x])).values()]:WT[b][kind][p];
- const off=(w*2+(kind==='ned'?1:0))%list.length;
+ const off=(w*2+(kind==='ned'?1:0)+r)%list.length;
  const rot=list.slice(off).concat(list.slice(0,off));
  const want=kind==='opp'?'A':'P';
  rot.sort((a,c)=>(a[1]===want?0:1)-(c[1]===want?0:1));
  const out=[rot[0]];for(const x of rot.slice(1)){if(out.length>=n)break;out.push(x)}
  return out.map(x=>x[0])}
 function lastRep(){for(let i=S.lk.length-1;i>=0;i--){const ex=(S.lk[i].ex||[]).filter(x=>x.k==='h'&&EM[x.id]);if(ex.length)return ex[ex.length-1]}return {id:'INTRO',lv:1}}
-function build(w,L){const [b,p]=wk(w),mains=mainsOf(w).slice(0,NMAIN[L]);let mi=0;const st=[];
+let mSel=null; // valgte hovedøvelser {w,L,ids}
+const mainCount=(w,id)=>weekDone(w).reduce((a,l)=>a+(l.ex||[]).filter(x=>x.k==='h'&&x.id===id).length,0);
+function chooseMains(w,L){const all=mainsOf(w),n=NMAIN[L];if(n>=all.length)return all;
+ if(mSel&&mSel.w===w&&mSel.L===L&&mSel.ids.length){const ch=all.filter(x=>mSel.ids.includes(x.id));if(ch.length)return ch}
+ // automatisk: de som er tatt færrest ganger denne uka, i planens rekkefølge
+ return all.map((x,i)=>[x,mainCount(w,x.id),i]).sort((a,c)=>a[1]-c[1]||a[2]-c[2]).slice(0,n).sort((a,c)=>a[2]-c[2]).map(x=>x[0])}
+function build(w,L){const [b,p]=wk(w),mains=chooseMains(w,L),r=weekDone(w).length;let mi=0;const st=[];
  for(const [k,m] of STRUCT[L]){const dur=m*60;
-  if(k==='opp'||k==='ned'){const items=pickWU(b,p,k,w,m>=3?3:m>=2?2:1);items.forEach(n=>st.push({k,id:n,dur:Math.round(dur/items.length)}))}
+  if(k==='opp'||k==='ned'){const items=pickWU(b,p,k,w,m>=3?3:m>=2?2:1,r);items.forEach(n=>st.push({k,id:n,dur:Math.round(dur/items.length)}))}
   else if(k==='rep'){const r=lastRep();st.push({k,id:r.id,lv:r.lv,dur})}
   else if(k==='h'){const x=mains[mi++];if(x)st.push({k,id:x.id,sub:x.sub,lv:1,dur})}
   else if(k==='lek')st.push({k,id:(w-1)%LEK.length,dur})}
@@ -405,8 +413,12 @@ function render(){
  $('wn').textContent=`Uke ${w}/${nW()}`;
  $('lenrow').innerHTML=[60,45,30,10].map(n=>`<button data-len="${n}" aria-pressed="${n===L}">${n} min</button>`).join('');
  const st=build(w,L);
+ {const all=mainsOf(w),n=NMAIN[L],el=$('mpick');
+  if(n<all.length){const cur=new Set(st.filter(s=>s.k==='h').map(s=>s.id)),man=mSel&&mSel.w===w&&mSel.L===L;
+   el.innerHTML=`<p>${n===1?'Velg hovedøvelse':'Velg '+n+' hovedøvelser'} – ${man?'<button class="lnk" data-mauto="1">tilbake til automatisk</button>':'appen velger den du har tatt færrest ganger denne uka'}</p><div class="lenrow">${all.map(x=>{const c=mainCount(w,x.id);return `<button data-msel="${x.id}" aria-pressed="${cur.has(x.id)}">${esc(EM[x.id].n)}<small>${c?'tatt '+c+'×':'ikke tatt'}</small></button>`}).join('')}</div>`}
+  else el.innerHTML=''}
  $('msteps').innerHTML=st.map(s=>`<div class="st"><span class="kd">${KIND[s.k]}</span><span class="nm">${esc(stName(s))}${stSub(s)?`<small>${esc(stSub(s))}</small>`:''}</span><span class="m">${s.dur%60?fmt(s.dur):s.dur/60+' min'}</span></div>`).join('');
- $('mlen').textContent=`${L} minutter · ${st.filter(s=>s.k==='h').length} hovedøvelser`;
+ $('mlen').textContent=`${L} minutter · ${(n=>n+(n===1?' hovedøvelse':' hovedøvelser'))(st.filter(s=>s.k==='h').length)}`;
  const dn=weekDone(w);$('mdone').textContent=dn.length?`Gjennomført ${dn.length}× · sist ${dn[dn.length-1].d.split('-').reverse().slice(0,2).join('.')}`:'';
  $('mgo').textContent=dn.length?'Start økta igjen':'Start økta';
  const ms=mainsOf(w);
@@ -597,7 +609,7 @@ function clearCd(){clearTimeout(cd);cd=0;const w=$('cdw');if(w)w.innerHTML=''}
 function chLv(d){const s=step(),n=EM[s.id].v.length,nv=s.lv+d;if(nv<1||nv>n)return;const was=P.run;s.lv=nv;record();
  const left=P.left;showStep();P.left=left;clock();$('go').textContent=P.left<s.dur?'Fortsett':'Start';
  const at=P.i;const pr=+S.set.auto?read(true):Promise.resolve();if(was)pr.then(()=>setTimeout(()=>{if(P&&!P.run&&!P.over&&P.i===at){setRun(true);runCues()}},600))}
-function finish(){if(P.over)return;record();const log={d:today(),ts:Date.now(),cyc:S.cyc,week:P.week,len:P.len||+S.set.len,kind:P.kind,ex:P.res.map(({k,id,lv})=>({k,id,lv}))};
+function finish(){if(P.over)return;record();mSel=null;const log={d:today(),ts:Date.now(),cyc:S.cyc,week:P.week,len:P.len||+S.set.len,kind:P.kind,ex:P.res.map(({k,id,lv})=>({k,id,lv}))};
  if(P.kind==='main'&&P.res.length){S.lk.push(log);S.lk=S.lk.slice(-200);save()}
  const w=P.week,kind=P.kind;stopCues();setRun(false);P.over=1;
  $('pprog').style.width='100%';
@@ -746,6 +758,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.tab)tab(d.tab);
  else if(d.w){S.week=+d.w;save();render();tab('okt')}
  else if(d.len){S.set.len=+d.len;save();render()}
+ else if(d.msel){const w=S.week,L=+S.set.len,n=NMAIN[L];let ids=build(w,L).filter(s=>s.k==='h').map(s=>s.id);
+  if(!(mSel&&mSel.w===w&&mSel.L===L))mSel={w,L,ids:[]};
+  ids=mSel.ids.length?mSel.ids.slice():ids;
+  if(ids.includes(d.msel)){if(ids.length>1)ids=ids.filter(x=>x!==d.msel)}else{ids.push(d.msel);if(n===1)ids=[d.msel];else while(ids.length>n)ids.shift()}
+  mSel={w,L,ids};render()}
+ else if(d.mauto){mSel=null;render()}
  else if(d.cyc){S.cyc=+d.cyc;if(S.week>nW())S.week=nW();save();render()}
  else if(d.f){filt=d.f;renderLib()}
  else if(d.p)pdetail(d.p);

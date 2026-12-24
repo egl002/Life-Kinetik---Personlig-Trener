@@ -7,6 +7,8 @@ const API = 'https://texttospeech.googleapis.com/v1';
 const H = { 'X-Goog-Api-Key': KEY, 'Content-Type': 'application/json' };
 const cfg = JSON.parse(fs.readFileSync('tts/config.json', 'utf8'));
 
+// rett uttale: «fire» og tallet 4 leses ellers som engelsk «fire» (brann). Skrivemåten «Fiire» ble valgt ved lytting.
+export function uttale(t) { let r = t.replace(/(?<![\d,.])4(?![\d,.]\d)/g, 'fiire').replace(/(?<![\p{L}])fire(?![\p{L}])/giu, 'fiire'); return /^fiire/.test(r) ? 'F' + r.slice(1) : r; }
 export function fnv(s) { let h = 0x811c9dc5; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 
 async function voices() {
@@ -15,6 +17,7 @@ async function voices() {
   return (await r.json()).voices.filter(v => v.languageCodes.some(l => /^(nb|no)/i.test(l)));
 }
 async function synth(text, voice, rate = 1, cp) {
+  text = uttale(text);
   const body = { input: cp ? { text, customPronunciations: { pronunciations: cp } } : { text }, voice: { languageCode: 'nb-NO', name: voice }, audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 24000 } };
   if (rate !== 1) body.audioConfig.speakingRate = rate;
   for (let i = 0; i < 8; i++) {

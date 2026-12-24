@@ -143,7 +143,8 @@ table.plan th{font-size:13px;color:var(--mute);text-transform:uppercase;letter-s
 .stage .h{color:var(--mute);font-size:18px;text-align:center;padding:16px;max-width:36em}
 .stage .ic{font-size:clamp(60px,10vw,110px);line-height:1}
 .stage .fix{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;background:var(--ink)}
-.stage .w.pic{font-size:clamp(110px,26vw,260px)}
+.stage .w.xl{font-size:clamp(130px,42vw,340px)}.stage .w.l{font-size:clamp(96px,27vw,230px)}.stage .w.m{font-size:clamp(56px,13vw,150px)}
+.stage .w.pic{font-size:clamp(130px,34vw,300px)}
 .kk{width:100%;max-width:760px;padding:20px 20px 70px;align-self:start;overflow:auto;max-height:100%}
 .kk .kkh{font:800 15px Archivo,sans-serif;color:var(--acc);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
 .kk .leg{gap:10px}.kk .leg div{font-size:clamp(18px,2.6vw,24px);grid-template-columns:auto minmax(0,1fr)}
@@ -173,6 +174,8 @@ table.plan th{font-size:13px;color:var(--mute);text-transform:uppercase;letter-s
 .breath{width:clamp(80px,20vw,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--acc2),var(--acc));opacity:.85;transition:transform 4s ease-in-out;margin:0 auto}
 .rate{display:grid;gap:12px;justify-items:center;padding:20px;text-align:center}
 .cd{font:800 22px Archivo,sans-serif;color:var(--acc)}
+.popt{display:flex;gap:8px;justify-content:center;padding:8px 16px 0;border-top:1px solid var(--line)}.popt button{font-size:14px;min-height:38px;padding:6px 14px}.popt button b{color:var(--acc2)}.popt[hidden]{display:none}
+.phn{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;font-weight:700;padding:8px 16px;border-radius:99px;white-space:nowrap;font-size:15px}
 .ctr{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 16px max(10px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .ctr{display:grid;grid-template-columns:1fr .8fr 1.6fr 1fr 1.2fr;max-width:760px;margin:0 auto;width:100%}
 .ctr button{padding:8px 6px;min-height:52px}
@@ -284,7 +287,8 @@ body,#pl{padding-bottom:env(safe-area-inset-bottom,0px)}
   <label>&nbsp;<button id="vtest" type="button">Test stemmen</button></label>
   <label>Signaltempo<select id="s-tempo"><option value="0.8">Rolig</option><option value="1">Normal</option><option value="1.25">Raskt</option></select></label>
   <label>Les opp hver del<select id="s-auto"><option value="1">Ja, og start etter nedtelling</option><option value="2">Ja, men vent på Start</option><option value="0">Nei</option></select></label>
-  <label>Vis hjelpetekst under signalet<select id="s-hint"><option value="1">Ja</option><option value="0">Nei, bare signalet</option></select></label>
+  <label>Vis hjelpetekst under signalet<select id="s-hint"><option value="2">Bare de første 45 sekundene</option><option value="1">Ja, hele tiden</option><option value="0">Nei, bare signalet</option></select></label>
+  <label>Signaler<select id="s-mode"><option value="okende">Økende – blir vanskeligere utover</option><option value="perm">Som i permen</option><option value="syn">Bare syn (tekst, farge, bilde)</option><option value="lyd">Bare lyd</option><option value="bland">Blandet – én kanal om gangen</option></select></label>
  </div>
  <p class="note" id="vnote" style="margin-top:14px"></p>
  <p class="note" id="sync" style="margin-top:14px">Fremgangen lagres i denne nettleseren.</p>
@@ -307,6 +311,7 @@ body,#pl{padding-bottom:env(safe-area-inset-bottom,0px)}
   <div class="info" id="pinfo"></div>
   <div class="stage" id="stage"></div>
  </div>
+ <div class="popt" id="popt"><button id="phint" type="button"></button><button id="pmode" type="button"></button></div>
  <div class="ctr" id="pctr">
   <button id="pdn" aria-label="Forrige variant" title="Forrige variant">‹ Var.</button>
   <button id="pread" aria-label="Les opp" title="Les opp">🔊</button>
@@ -355,7 +360,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 /* ---------- state ---------- */
 const KEY='hjernetrening-v1';
-const DEF={week:1,cyc:12,lk:[],set:{voice:'auto',vname:'',rate:0.9,len:60,tempo:1,auto:1,hint:1,ann:{kind:'col',n:'4',iv:'3',via:'both'}},t:0};
+const DEF={week:1,cyc:12,lk:[],set:{voice:'auto',vname:'',rate:0.9,len:60,tempo:1,auto:1,hint:2,ann:{kind:'col',n:'4',iv:'3',via:'both'},mode:'okende'},t:0};
 let S=JSON.parse(JSON.stringify(DEF));
 const merge=r=>{const o=Object.assign(JSON.parse(JSON.stringify(DEF)),r);o.set=Object.assign({},DEF.set,r.set);if(!Array.isArray(o.lk))o.lk=[];if(![6,8,12].includes(+o.cyc))o.cyc=12;if(![10,30,45,60].includes(+o.set.len))o.set.len=60;if(o.set.auto===undefined)o.set.auto=1;o.set.ann=Object.assign({},DEF.set.ann,r.set?.ann);return o};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=merge(r)}catch(e){}
@@ -436,7 +441,7 @@ function render(){
  $('cal').innerHTML=plan().map((x,i)=>{const n=i+1,ok=weekDone(n).length;return `<button data-w="${n}" class="${n===w?'cur':''} ${ok?'ok':''}" style="border-top-color:var(--p${x[1]})" aria-label="Uke ${n}${ok?', gjennomført':''}"><b>Uke ${n}</b><span>${BASIS[x[0]]}</span><span>${PERCN[x[1]]}</span>${ok?`<span class="okm">✓ ${ok}×</span>`:''}</button>`}).join('');
  $('ptab').innerHTML=`<tr><th>Uke</th><th>Basiskompleks</th><th>Oppfatning</th><th>Tyngdepunkt</th><th>Hovedøvelser (60 min)</th></tr>`+plan().map((x,i)=>`<tr><td><b>${i+1}</b></td><td>${BASIS[x[0]]}</td><td>${PERCN[x[1]]}</td><td>${x[2]?SUB[x[2]]:x[3].map(y=>SUB[y.split(':')[1]]).join(' · ')}</td><td>${x[3].map(y=>{const id=y.split(':')[0];return `${id} ${esc(EM[id].n)}`}).join('<br>')}</td></tr>`).join('');
  renderLib();renderLog();
- for(const k of ['voice','tempo','auto','hint','rate'])$('s-'+k).value=String(S.set[k]);fillVoices();
+ for(const k of ['voice','tempo','auto','hint','rate'])$('s-'+k).value=String(S.set[k]);$('s-mode').value=curMode();fillVoices();
 }
 let filt='alle';
 function best(){const b={};for(const l of S.lk)for(const x of l.ex||[])if(EM[x.id])b[x.id]=Math.max(b[x.id]||0,x.lv);return b}
@@ -530,7 +535,7 @@ const cue=()=>{const s=step();if(s.id==='FREE')return Object.assign({type:'free'
 const KN={main:'Økt',one:'Prøv øvelse'};
 function open(kind,w,steps){P={kind,week:w,steps,i:0,left:steps[0].dur,run:false,res:[]};$('pl').classList.add('on');document.body.style.overflow='hidden';try{actx()}catch(e){}showStep();autoRead()}
 function showStep(){stopCues();clearCd();const s=step();P.rating=false;P.half=0;P.pw=0;try{preload(readSegs())}catch(e){}
- {const r=P.steps.length-P.i-1;$('pstep').textContent=`${KIND[s.k]} · ${r?r+(r===1?' del':' deler')+' igjen':'siste del'}`;}$('pname').textContent=stName(s);
+ poptUI();{const r=P.steps.length-P.i-1;$('pstep').textContent=`${KIND[s.k]} · ${r?r+(r===1?' del':' deler')+' igjen':'siste del'}`;}$('pname').textContent=stName(s);
  $('pprog').style.width=(P.i/P.steps.length*100)+'%';
  const ex=isEx(s);
  if(ex){const e=EM[s.id],v=e.v[s.lv-1];
@@ -616,7 +621,7 @@ function finish(){if(P.over)return;record();mSel=null;const log={d:today(),ts:Da
  $('pinfo').innerHTML=`<h2>Økta er ferdig</h2><div class="sum">${P.res.map(x=>`<div><span>${esc(EM[x.id].n)}</span><b>til variant ${x.lv}</b></div>`).join('')||'<p class="note">Ingen øvelser registrert.</p>'}</div><p class="note">Neste økt starter med siste variant av den siste hovedøvelsen.</p>`;
  stage.className='stage';stage.style.background='';
  stage.innerHTML=`<div class="rate"><h3>Godt jobbet!</h3>${kind==='main'&&w<nW()?`<button class="pri big" id="nxw">Gå videre til uke ${w+1}</button>`:''}<button id="cls">Tilbake</button></div>`;
- $('pctr').style.display='none';say('Godt jobbet!');
+ $('pctr').style.display='none';poptUI();say('Godt jobbet!');
  $('nxw')?.addEventListener('click',()=>{S.week=w+1;save();close()});$('cls').addEventListener('click',close)}
 function close(){stopCues();clearCd();if(P)setRun(false);hush();P=null;$('pl').classList.remove('on');$('pctr').style.display='';document.body.style.overflow='';render()}
 
@@ -624,10 +629,33 @@ function close(){stopCues();clearCd();if(P)setRun(false);hush();P=null;$('pl').c
 let TM=[],raf=0;
 function stopCues(){TM.forEach(clearTimeout);TM=[];cancelAnimationFrame(raf);raf=0;if(P)P.cs={}}
 const later=(f,ms)=>{TM.push(setTimeout(()=>{if(P?.run)f()},ms))};
-const T=()=>+S.set.tempo;
+const T=()=>+S.set.tempo*(curMode()==='okende'?[1,1,1.12,1.3][phase()]:1);
 const ivms=(iv,d=[3,4.5])=>rnd(...(iv||d))*1000/T();
-const hintOn=()=>+S.set.hint;
-function show(html,bg){stage.className='stage'+(bg?' lit':'');stage.style.background=bg||'';stage.innerHTML=html;if(P?.run)peekBtn()}
+const MODEN={okende:'Økende',perm:'Som i permen',syn:'Bare syn',lyd:'Bare lyd',bland:'Blandet'};
+const HINTN={2:'Auto',1:'På',0:'Av'};
+const curMode=()=>S.set.mode||'okende';
+const elapsed=()=>{const s=P&&step();return s?Math.max(0,s.dur-P.left):0};
+const phase=()=>{const s=P&&step();return s&&s.dur?Math.min(3,Math.floor(elapsed()/s.dur*4)):0};
+const hintOn=()=>{const h=+S.set.hint;return h===2?elapsed()<45:!!h};
+const PHN=['','Nå: bare syn eller bare lyd','Nå: én kanal om gangen, blandet','Nå: blandet og raskere'];
+// hvilke kanaler et signalsett kan gis i
+function chans(q){const s=q.set||'',c=['lyd','tekst'];
+ if(/^col/.test(s)||s==='pic'||/^dir/.test(s)||s==='lr'||s==='clock')c.push('graf');
+ if((/^num/.test(s)||s==='nums10')&&!q.calc)c.push('matte');return c}
+function spec(q){const m=curMode(),v=q.via||'both',C=chans(q);
+ const one=()=>{const c=pick(C,P.cs.lc);P.cs.lc=c;return c==='lyd'?{ear:1}:c==='matte'?(Math.random()<.5?{ear:1,math:1}:{eye:'tekst',math:1}):{eye:c}};
+ if(m==='perm'||q.set==='multi'||q.set==='alpha'||v!=='both'&&m==='okende')return {old:v};
+ if(m==='lyd')return {ear:1,math:C.includes('matte')&&Math.random()<.35};
+ if(m==='syn'){const c=pick(C.filter(c=>c!=='lyd'),P.cs.lc);P.cs.lc=c;return c==='matte'?{eye:'tekst',math:1}:{eye:c}}
+ if(m==='bland')return one();
+ const ph=phase();
+ if(ph!==P.cs.ph){if(P.cs.ph!=null){beep(880,70,.12);setTimeout(()=>beep(1320,90,.12),120);P.cs.note=PHN[ph]}P.cs.ph=ph}
+ if(ph===0)return {old:'both'};
+ if(ph===1){const n=P.cs.k1=(P.cs.k1||0)+1;if(Math.floor((n-1)/6)%2)return {ear:1};return {eye:pick(C.filter(c=>c!=='lyd'&&c!=='matte'))}}
+ return one()}
+const wsize=root=>root.querySelectorAll('.w:not(.pic)').forEach(w=>{const n=w.textContent.trim().length;w.style.fontSize='';w.classList.add(n<=3?'xl':n<=7?'l':'m');
+ requestAnimationFrame(()=>{const max=(stage.clientWidth||innerWidth)*.92;let fs=parseFloat(getComputedStyle(w).fontSize),i=0;while(w.scrollWidth>max&&fs>30&&i++<20){fs*=.9;w.style.fontSize=fs+'px'}})});
+function show(html,bg){stage.className='stage'+(bg?' lit':'');stage.style.background=bg||'';stage.innerHTML=html;wsize(stage);if(P?.run)peekBtn()}
 function peekBtn(){const q=cue();if(!q||!legend(q)||$('peek'))return;const b=document.createElement('button');b.id='peek';b.className='peek';b.textContent='Koder';b.onclick=e=>{e.stopPropagation();const ov=document.createElement('div');ov.className='kkov';ov.innerHTML=codeCard(q,1);ov.onclick=ev=>{ev.stopPropagation();ov.remove()};stage.appendChild(ov);TM.push(setTimeout(()=>ov.remove(),5000))};stage.appendChild(b)}
 function runCues(){const s=step();P.cs={n:0};
  if(s.k==='opp'||s.k==='ned'){const u=WU[s.id];if(u.breath){breath();return}show(`<div class="wu"><h3>${esc(u.n)}</h3><p>${esc(u.t)}</p>${u.eyes&&visualWeek()?`<p><b>Øynene:</b> ${esc(u.eyes)}</p>`:''}</div>`);return}
@@ -666,6 +694,7 @@ function randTok(q){const s=q.set;
  const k=pick(keysOf(q),P.cs.l);P.cs.l=k;return Object.assign(tok(q,k),{k})}
 function clockSvg(n){const r=42;return `<svg class="clk" viewBox="0 0 100 100" aria-label="Klokke"><circle cx="50" cy="50" r="48" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>${Array.from({length:12},(_,i)=>{const v=i+1,a=v/12*Math.PI*2,x=50+r*Math.sin(a),y=50-r*Math.cos(a),on=String(v)===String(n);return `${on?`<circle cx="${x}" cy="${y}" r="7" fill="var(--r)"/>`:''}<text x="${x}" y="${y+2.6}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="Archivo,sans-serif" fill="${on?'#fff':'var(--ink)'}">${v}</text>`}).join('')}<circle cx="50" cy="50" r="2" fill="var(--ink)"/></svg>`}
 function annShow(q,o,viaIn){
+ if(!viaIn){const sp=spec(q);if(!sp.old){annNew(q,o,sp);return}viaIn=sp.old}
  let via=viaIn||q.via||'both';if(via==='mix')via=pick(['say','show','both']);
  let shown=o,said=o;
  if(via==='clash'){const k2=pick(keysOf(q).filter(x=>x!==o.k));const o2=Object.assign(tok(q,k2),{k:k2});if(q.prio==='show'){said=o2}else{shown=o2}via='both'}
@@ -674,11 +703,26 @@ function annShow(q,o,viaIn){
  else if(o.clk||shown.clk)show(`<div style="display:grid;justify-items:center;width:100%">${clockSvg(shown.clk)}</div>`);
  else show(`<div><div class="w${shown.pic?' pic':''}" style="color:${shown.fg||'var(--ink)'}">${esc(shown.big)}</div>${shown===o?hint:''}</div>`,shown.bg);
  if(via==='show')beep(1000,40,.05);else say(said.say,1)}
+function noteEl(){const t=P.cs.note;if(!t)return;P.cs.note='';const el=document.createElement('div');el.className='phn';el.textContent=t;stage.appendChild(el);TM.push(setTimeout(()=>el.remove(),3500))}
+function annNew(q,o,sp){
+ const num=/^\d+$/.test(o.k||'')&&!q.calc?o.k:/^\d+$/.test(o.big)?o.big:null;
+ let big=o.say,sayT=o.say,bg=null,fg=null,pic=false,clk=null;
+ if(sp.math&&num){let c=calcFor(num);for(let i=0;i<6&&/(^| )0( |$)/.test(c[0]);i++)c=calcFor(num);big=c[0];sayT=c[1]}
+ if(sp.eye==='graf'){if(/^col/.test(q.set)){bg=o.bg;fg=o.fg;big=SH[o.k]||'●'}else if(q.set==='clock')clk=o.clk;else{big=o.big;pic=!!o.pic}}
+ const act=hintOn()&&o.act&&o.act.toLowerCase()!==String(big).toLowerCase()?o.act:'';
+ if(!sp.eye){show(`<div><div class="ic">🔊</div><div class="a" id="hint"></div></div>`);if(act)TM.push(setTimeout(()=>{const h=$('hint');if(h)h.textContent=act},1300))}
+ else if(clk)show(`<div style="display:grid;justify-items:center;width:100%">${clockSvg(clk)}</div>`);
+ else show(`<div><div class="w${pic?' pic':''}" style="color:${fg||'var(--ink)'}">${esc(big)}</div>${act?`<div class="a" style="color:${fg||'inherit'}">${esc(act)}</div>`:''}</div>`,bg);
+ noteEl();
+ if(sp.ear)say(sayT,1);else beep(1000,40,.05)}
 const H={
  ann(q){const f=()=>{annShow(q,randTok(q));later(f,ivms(q.iv))};ready();later(f,1500)},
  call(q){const f=()=>{const w=pick(q.w,q.w.length>1?P.cs.l:null);P.cs.l=w;show(`<div class="w">${esc(w)}</div>`);say(w,1);beep(700,60,.08);later(f,ivms(q.iv))};ready('Hør etter signalet');later(f,2000)},
- math(q){const f=()=>{const [t,a]=prob(q.d);show(`<div><div class="w" style="font-size:clamp(48px,10vw,120px)">${t}</div><div class="a" id="ma"></div></div>`);say(t.replace('+',' pluss ').replace('−',' minus ').replace('×',' ganger '),1);
-   const iv=ivms(q.iv);TM.push(setTimeout(()=>{const m=$('ma');if(m&&P?.run)m.textContent='= '+a},iv*.7));later(f,iv)};f()},
+ math(q){const f=()=>{const [t,a]=prob(q.d);const m=curMode();let ear=1,eye=1;
+   if(m==='lyd')eye=0;else if(m==='syn')ear=0;else if(m==='bland'||m==='okende'&&phase()>0){if(Math.random()<.5)eye=0;else ear=0}
+   show(eye?`<div><div class="w" style="font-size:clamp(48px,10vw,120px)">${t}</div><div class="a" id="ma"></div></div>`:`<div><div class="ic">🔊</div><div class="a" id="ma"></div></div>`);
+   if(ear)say(t.replace('+',' pluss ').replace('−',' minus ').replace('×',' ganger '),1);else beep(1000,40,.05);
+   const iv=ivms(q.iv);if(hintOn())TM.push(setTimeout(()=>{const el=$('ma');if(el&&P?.run)el.textContent=(eye?'':t+' ')+'= '+a},iv*.7));later(f,iv)};f()},
  tone(q){const keys=Object.keys(q.map);const f=()=>{const k=pick(keys,P.cs.l);P.cs.l=k;show(`<div><div class="ic">♪</div><div class="a" id="hint"></div></div>`);playKey(k,q.close);
    if(hintOn())TM.push(setTimeout(()=>{const h=$('hint');if(h&&P?.run)h.textContent=`${tLabel(k)}: ${q.map[k]}`},1400));later(f,ivms(q.iv,[3.5,5]))};ready('Lytt etter tonene');later(f,1500)},
  pan(q){const keys=Object.keys(q.map);const f=()=>{const k=pick(keys,P.cs.l);P.cs.l=k;const soft=q.vol&&Math.random()<.3;const w=q.words?pick(q.words):'';
@@ -718,7 +762,7 @@ H.free=q=>{const keys=freeKeys(q),AR={venstre:'←',høyre:'→',opp:'↑',ned:'
 function flash(big,bg,act='',fg,note=''){const keep=$('mb')?stage.querySelector('#mbw'):null;
  const el=document.createElement('div');el.style.cssText=`position:absolute;inset:0;display:grid;place-items:center;background:${bg||'var(--soft)'};color:${fg||'var(--ink)'}`;
  el.innerHTML=`<div><div class="w">${esc(big)}</div>${act?`<div class="a">${esc(act)}</div>`:''}${note?`<div class="a" style="font-size:16px;opacity:.85">${esc(note)}</div>`:''}</div>`;
- stage.appendChild(el);TM.push(setTimeout(()=>el.remove(),Math.max(1500,2200/T())))}
+ wsize(el);stage.appendChild(el);TM.push(setTimeout(()=>el.remove(),Math.max(1500,2200/T())))}
 function metro(q){let bpm=q.bpm*T(),n=0,gap=0;show(`<div id="mbw"><div class="w" id="mb">1</div><div class="h" id="mh">Hold takten</div></div>`);
  const f=()=>{n++;if(q.vary&&n%16===0){bpm=Math.max(40,Math.min(150,bpm*rnd(.8,1.25)));const h=$('mh');if(h)h.textContent='Nytt tempo'}
   if(q.gaps&&n%12===0)gap=4;
@@ -786,7 +830,11 @@ $('px').onclick=()=>{if(!P||P.over){close();return}
  $('dlgin').innerHTML=`<h2>Avslutte økta?</h2><p>${P.kind==='main'?'Det du har gjort så langt, blir lagret.':'Prøveøkta lagres ikke.'}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="cxk" class="pri">Fortsett økta</button><button id="cxy">Avslutt</button></div>`;$('dlg').showModal();
  $('cxk').onclick=()=>{$('dlg').close();if(was){setRun(true);runCues()}else idle()};
  $('cxy').onclick=()=>{$('dlg').close();if(P.kind==='main')finish();else close()}};
-for(const k of ['voice','tempo','auto','hint','rate','vname'])$('s-'+k).onchange=e=>{const v=e.target.value;S.set[k]=k==='voice'||k==='vname'?v:+v;save();render()};
+for(const k of ['voice','tempo','auto','hint','rate','vname','mode'])$('s-'+k).onchange=e=>{const v=e.target.value;S.set[k]=k==='voice'||k==='vname'||k==='mode'?v:+v;save();render()};
+function poptUI(){const s=P&&step(),el=$('popt');if(!el)return;el.hidden=!(s&&isEx(s)&&cue()&&!P.over);
+ $('phint').innerHTML=`Hjelpetekst: <b>${HINTN[+S.set.hint]??'På'}</b>`;$('pmode').innerHTML=`Signaler: <b>${MODEN[curMode()]}</b>`}
+$('phint').onclick=e=>{e.stopPropagation();const o=[2,0,1];S.set.hint=o[(o.indexOf(+S.set.hint)+1)%3];save();poptUI()};
+$('pmode').onclick=e=>{e.stopPropagation();const o=Object.keys(MODEN);S.set.mode=o[(o.indexOf(curMode())+1)%o.length];save();poptUI();if(P?.run){stopCues();runCues()}};
 $('vtest').onclick=()=>speak([['Hei! Dette er stemmen som leser opp øktene.',500],['Stå vendt mot skjermen.',400],['Kodene er: ett, høyre arm opp.',350],['To, venstre arm fram.',0]]);
 $('reset').onclick=()=>{$('dlgin').innerHTML=`<h2>Nullstille?</h2><p>Loggen og fremdriften slettes, og du starter på uke 1.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button id="rsy" class="pri">Ja, nullstill</button><button id="rsn">Avbryt</button></div>`;$('dlg').showModal();
  $('rsy').onclick=()=>{const set=S.set;S=JSON.parse(JSON.stringify(DEF));S.set=set;save();render();$('dlg').close()};$('rsn').onclick=()=>$('dlg').close()};

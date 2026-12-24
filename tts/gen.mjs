@@ -14,8 +14,8 @@ async function voices() {
   if (!r.ok) throw new Error('voices ' + r.status + ' ' + await r.text());
   return (await r.json()).voices.filter(v => v.languageCodes.some(l => /^(nb|no)/i.test(l)));
 }
-async function synth(text, voice, rate = 1) {
-  const body = { input: { text }, voice: { languageCode: 'nb-NO', name: voice }, audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 24000 } };
+async function synth(text, voice, rate = 1, cp) {
+  const body = { input: cp ? { text, customPronunciations: { pronunciations: cp } } : { text }, voice: { languageCode: 'nb-NO', name: voice }, audioConfig: { audioEncoding: 'MP3', sampleRateHertz: 24000 } };
   if (rate !== 1) body.audioConfig.speakingRate = rate;
   for (let i = 0; i < 8; i++) {
     const r = await fetch(`${API}/text:synthesize`, { method: 'POST', headers: H, body: JSON.stringify(body) });
@@ -47,4 +47,14 @@ if (cfg.mode === 'samples') {
   const have = lines.map(fnv).filter(h => fs.existsSync(`audio/${h}.mp3`));
   fs.writeFileSync('audio/index.json', JSON.stringify({ voice: cfg.voice, n: have.length, h: [...new Set(have)].sort() }));
   console.log('ferdig: laget', made, 'feil', fail, 'totalt', have.length, 'av', lines.length);
+}
+
+// prøveklipp for uttale: tts/test.json = [{id, text, cp?}]
+if (fs.existsSync('tts/test.json')) {
+  fs.mkdirSync('tts/test', { recursive: true });
+  for (const t of JSON.parse(fs.readFileSync('tts/test.json', 'utf8'))) {
+    const f = `tts/test/${t.id}.mp3`; if (fs.existsSync(f)) continue;
+    try { fs.writeFileSync(f, await synth(t.text, cfg.voice, cfg.rate || 1, t.cp)); console.log('test ok', t.id); }
+    catch (e) { console.log('test feil', t.id, e.message.slice(0, 300)); }
+  }
 }

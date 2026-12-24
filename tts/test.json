@@ -1,0 +1,11 @@
+[
+ {"id":"a","text":"4","note":"Slik det er nå (tallet alene)"},
+ {"id":"b","text":"4.","note":"Tallet med punktum"},
+ {"id":"c","text":"Fire.","note":"Ordet «Fire.»"},
+ {"id":"d","text":"fire!","note":"Ordet «fire!»"},
+ {"id":"e","text":"Fiire.","note":"Stavet «Fiire»"},
+ {"id":"f","text":"Fi-re.","note":"Stavet «Fi-re»"},
+ {"id":"g","text":"fire","cp":[{"phrase":"fire","phoneticEncoding":"PHONETIC_ENCODING_IPA","pronunciation":"ˈfiːrə"}],"note":"Med uttaleregel (IPA ˈfiːrə)"},
+ {"id":"h","text":"4: Venstre bein strekkes til siden.","note":"Kodelinje slik den er nå"},
+ {"id":"i","text":"fire: Venstre bein strekkes til siden.","cp":[{"phrase":"fire","phoneticEncoding":"PHONETIC_ENCODING_IPA","pronunciation":"ˈfiːrə"}],"note":"Kodelinje med uttaleregel"}
+]

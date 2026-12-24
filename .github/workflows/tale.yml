@@ -3,7 +3,7 @@ name: Lag innlest tale
 on:
   push:
     branches: [main]
-    paths: ['tts/config.json', 'tts/lines.json', 'tts/gen.mjs']
+    paths: ['tts/config.json', 'tts/lines.json', 'tts/gen.mjs', 'tts/test.json']
   workflow_dispatch:
 
 permissions:

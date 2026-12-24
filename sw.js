@@ -1,4 +1,4 @@
-const C='lk-trener-v11',A='lk-trener-lyd';
+const C='lk-trener-v12',A='lk-trener-lyd2';
 const FILES=['./','index.html','data.js','lk-data.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','icon-180.png','logo.svg','audio/index.json','audio/stille.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==A).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
